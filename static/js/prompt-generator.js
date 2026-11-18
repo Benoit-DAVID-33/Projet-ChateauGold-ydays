@@ -19,6 +19,7 @@ class PromptGenerator {
                 summary: {
                     shapes: 0,
                     shape3d: 0,
+                    image3d: 0,
                     texts: 0,
                     lines: 0,
                     totalElements: 0
@@ -37,6 +38,7 @@ class PromptGenerator {
         // Catégoriser et analyser les éléments
         const shapes = elements.filter(el => el.type === 'shape');
         const shape3d = elements.filter(el => el.type === 'shape3d');
+        const image3d = elements.filter(el => el.type === 'image3d');
         const texts = elements.filter(el => el.type === 'text');
         const lines = elements.filter(el => el.type === 'line');
 
@@ -114,6 +116,45 @@ class PromptGenerator {
             prompt += '\n';
         }
 
+        // === IMAGES 3D ===
+        if (image3d.length > 0) {
+            prompt += `**IMAGES 3D** (${image3d.length}):\n`;
+
+            image3d.forEach((obj, idx) => {
+                const posXPercent = ((obj.x / mediaWidth) * 100).toFixed(1);
+                const posYPercent = ((obj.y / mediaHeight) * 100).toFixed(1);
+                const sizeXPercent = ((obj.width / mediaWidth) * 100).toFixed(1);
+                const sizeYPercent = ((obj.height / mediaHeight) * 100).toFixed(1);
+
+                const position = this.getPositionZone(posXPercent, posYPercent);
+                const sizeCategory = this.getSizeCategory(sizeXPercent, sizeYPercent);
+                const label = obj.label || obj.assetId || 'image';
+
+                const description =
+                    `  ${idx + 1}. **${label}** (${obj.id})\n` +
+                    `     Position: ${position} (${posXPercent}%, ${posYPercent}%)\n` +
+                    `     Taille: ${sizeCategory} (${sizeXPercent}% × ${sizeYPercent}%)\n` +
+                    `     Rotation X: ${(obj.rotationX || 0).toFixed(2)} rad | Rotation Y: ${(obj.rotationY || 0).toFixed(2)} rad\n` +
+                    (obj.motionTracking ? `     Motion Tracking: ACTIVÉ (suit les mouvements de la vidéo)\n` : '');
+
+                prompt += description;
+                elementsList.push({
+                    type: 'image3d',
+                    id: obj.id,
+                    assetId: obj.assetId,
+                    label: label,
+                    position: position,
+                    positionPercent: { x: parseFloat(posXPercent), y: parseFloat(posYPercent) },
+                    size: sizeCategory,
+                    sizePercent: { width: parseFloat(sizeXPercent), height: parseFloat(sizeYPercent) },
+                    rotation: { x: obj.rotationX || 0, y: obj.rotationY || 0 },
+                    pixelDimensions: { width: obj.width, height: obj.height },
+                    motionTracking: obj.motionTracking || false
+                });
+            });
+            prompt += '\n';
+        }
+
         // === TEXTES ===
         if (texts.length > 0) {
             prompt += `**TEXTES** (${texts.length}):\n`;
@@ -179,6 +220,7 @@ class PromptGenerator {
                 totalElements: elements.length,
                 shapes: shapes.length,
                 shape3d: shape3d.length,
+                image3d: image3d.length,
                 texts: texts.length,
                 lines: lines.length
             },
@@ -213,6 +255,7 @@ No elements defined for this task.
         // Categorize elements
         const shapes = elements.filter(el => el.type === 'shape');
         const shape3d = elements.filter(el => el.type === 'shape3d');
+        const image3d = elements.filter(el => el.type === 'image3d');
         const texts = elements.filter(el => el.type === 'text');
         const lines = elements.filter(el => el.type === 'line');
 
@@ -251,6 +294,26 @@ SPATIAL LAYOUT & ELEMENTS TO ENHANCE
    - Rotation: X=${(obj.rotation?.x || 0).toFixed(2)}rad, Y=${(obj.rotation?.y || 0).toFixed(2)}rad
    - Motion Tracking: ${obj.motionTracking ? 'ENABLED (element should follow scene movement)' : 'Disabled (element is static)'}
    - Pixel Size: ${obj.pixelDimensions?.width || 'N/A'} × ${obj.pixelDimensions?.height || 'N/A'} px`;
+            });
+        }
+
+        // 3D Images
+        if (image3d.length > 0) {
+            prompt += `\n\n3D IMAGES (${image3d.length}):`;
+            image3d.forEach((obj, idx) => {
+                const posX = ((obj.x / mediaWidth) * 100);
+                const posY = ((obj.y / mediaHeight) * 100);
+                const sizeW = ((obj.width / mediaWidth) * 100);
+                const sizeH = ((obj.height / mediaHeight) * 100);
+                const position = this.getPositionZone(posX, posY);
+                const label = (obj.label || obj.assetId || 'IMAGE').toString().toUpperCase();
+
+                prompt += `\n${idx + 1}. ${label}:
+   - Location: ${position} (${posX.toFixed(1)}%, ${posY.toFixed(1)}%)
+   - Size: ${sizeW.toFixed(1)}% × ${sizeH.toFixed(1)}% of frame
+   - Rotation: X=${(obj.rotationX || 0).toFixed(2)}rad, Y=${(obj.rotationY || 0).toFixed(2)}rad
+   - Motion Tracking: ${obj.motionTracking ? 'ENABLED (element should follow scene movement)' : 'Disabled (element is static)'}
+   - Pixel Size: ${Math.round(obj.width || 0)} × ${Math.round(obj.height || 0)} px`;
             });
         }
 
@@ -310,6 +373,7 @@ ELEMENT SUMMARY
 ====================================
 - Total Elements: ${elements.length}
 - 3D Objects: ${shape3d.length}
+- 3D Images: ${image3d.length}
 - 2D Shapes: ${shapes.length}
 - Text Elements: ${texts.length}
 - Lines/Paths: ${lines.length}
@@ -393,7 +457,8 @@ Start generation now.`;
         }
         
         const shape3dText = data.summary.shape3d > 0 ? `\n   • ${data.summary.shape3d} objet(s) 3D` : '';
-        return `Composition actuelle:\n   • ${data.summary.shapes} forme(s)${shape3dText}\n   • ${data.summary.texts} texte(s)\n   • ${data.summary.lines} ligne(s)\n   Total: ${data.summary.totalElements} éléments`;
+        const image3dText = data.summary.image3d > 0 ? `\n   • ${data.summary.image3d} image(s) 3D` : '';
+        return `Composition actuelle:\n   • ${data.summary.shapes} forme(s)${shape3dText}${image3dText}\n   • ${data.summary.texts} texte(s)\n   • ${data.summary.lines} ligne(s)\n   Total: ${data.summary.totalElements} éléments`;
     }
 }
 

@@ -234,6 +234,19 @@ if (typeof window.currentMedia === 'undefined') {
                         } else {
                             console.warn('Sous-menu Objets 3D non trouvé');
                         }
+                    } else if (tool === 'images3d') {
+                        const images3dMenu = document.getElementById('images3dSubmenu');
+                        if (images3dMenu) {
+                            images3dMenu.classList.add('active');
+                            setMenuPos(images3dMenu, true);
+                            images3dMenu.style.setProperty('display', 'flex', 'important');
+                            images3dMenu.style.setProperty('visibility', 'visible', 'important');
+                            images3dMenu.style.setProperty('opacity', '1', 'important');
+                            images3dMenu.style.setProperty('z-index', '2001', 'important');
+                            console.log('Sous-menu Images 3D ouvert');
+                        } else {
+                            console.warn('Sous-menu Images 3D non trouvé');
+                        }
                     } else {
                         console.warn('selectTool: tool non reconnu:', tool);
                     }
@@ -359,6 +372,31 @@ if (typeof window.currentMedia === 'undefined') {
             mainMenu.style.zIndex = '2000';
         }
     };
+
+    window.closeImages3dSubmenu = function() {
+        const menu = document.getElementById('images3dSubmenu');
+        if (menu) {
+            menu.classList.remove('active');
+            setMenuPos(menu, false);
+        }
+        const mainMenu = document.getElementById('toolsMenu');
+        if (mainMenu) {
+            setMenuPos(mainMenu, true);
+            mainMenu.style.display = 'flex';
+            mainMenu.style.visibility = 'visible';
+            mainMenu.style.opacity = '1';
+            mainMenu.style.zIndex = '2000';
+        }
+    };
+
+    // Catalogue Images 3D (formes procédurales ; photos retirées)
+    window.IMAGE_3D_ASSETS = {};
+    window.IMAGE_3D_CACHE = window.IMAGE_3D_CACHE || {};
+
+    function isRotatable3dType(type) {
+        return type === 'shape3d' || type === 'image3d';
+    }
+    window.isRotatable3dType = isRotatable3dType;
     
     console.log('Fonctions de fermeture définies globalement');
     
@@ -368,7 +406,13 @@ if (typeof window.currentMedia === 'undefined') {
         if (!c) return;
         var rx = rotationX || 0, ry = rotationY || 0;
         var cx = x + w / 2, cy = y + h / 2;
-        var scale = (shape3dType === 'hexagon3d') ? (Math.min(w, h) / 4) : (Math.min(w, h) / 2.5);
+        var realisticTypes = {
+            airplane: 1, tree: 1, human: 1, car: 1, house: 1, dog: 1, lamp: 1,
+            camera: 1, sun: 1, cloud: 1, deadtree: 1, bridge: 1, chair: 1
+        };
+        var scale = (shape3dType === 'hexagon3d') ? (Math.min(w, h) / 4)
+            : realisticTypes[shape3dType] ? (Math.min(w, h) / 2.2)
+            : (Math.min(w, h) / 2.5);
         function rotateX(px, py, pz) {
             var cos = Math.cos(rx), sin = Math.sin(rx);
             return { x: px, y: py * cos - pz * sin, z: py * sin + pz * cos };
@@ -381,6 +425,160 @@ if (typeof window.currentMedia === 'undefined') {
             var r = rotateY(px, py, pz);
             r = rotateX(r.x, r.y, r.z);
             return { sx: cx + scale * r.x, sy: cy - scale * r.y, z: r.z };
+        }
+        function shadeRgb(rgb, amount) {
+            // amount 0..1 : plus clair ; négatif : plus sombre
+            var t = Math.max(-0.55, Math.min(0.55, amount || 0));
+            function ch(v) {
+                if (t >= 0) return Math.round(v + (255 - v) * t);
+                return Math.round(v * (1 + t));
+            }
+            return 'rgb(' + ch(rgb[0]) + ',' + ch(rgb[1]) + ',' + ch(rgb[2]) + ')';
+        }
+        function strokeFor(rgb) {
+            return 'rgba(' + Math.round(rgb[0] * 0.45) + ',' + Math.round(rgb[1] * 0.45) + ',' + Math.round(rgb[2] * 0.45) + ',0.55)';
+        }
+        function drawBoxFaces(x0, y0, z0, x1, y1, z1, rgb) {
+            rgb = rgb || [255, 215, 0];
+            var corners = [
+                project(x0, y0, z0), project(x1, y0, z0), project(x1, y1, z0), project(x0, y1, z0),
+                project(x0, y0, z1), project(x1, y0, z1), project(x1, y1, z1), project(x0, y1, z1)
+            ];
+            var fidx = [[0,1,2,3],[4,5,6,7],[0,1,5,4],[3,2,6,7],[0,3,7,4],[1,2,6,5]];
+            var faces = [];
+            for (var fi = 0; fi < 6; fi++) {
+                var idx = fidx[fi];
+                var zAvg = (corners[idx[0]].z + corners[idx[1]].z + corners[idx[2]].z + corners[idx[3]].z) / 4;
+                faces.push({ i: idx, z: zAvg });
+            }
+            faces.sort(function(a, b) { return a.z - b.z; });
+            c.lineWidth = 1;
+            c.strokeStyle = strokeFor(rgb);
+            for (var f = 0; f < faces.length; f++) {
+                var idf = faces[f].i;
+                var light = (f / Math.max(1, faces.length - 1)) * 0.45 - 0.15;
+                c.fillStyle = shadeRgb(rgb, light);
+                c.beginPath();
+                c.moveTo(corners[idf[0]].sx, corners[idf[0]].sy);
+                for (var j = 1; j < 4; j++) c.lineTo(corners[idf[j]].sx, corners[idf[j]].sy);
+                c.closePath();
+                c.fill();
+                c.stroke();
+            }
+        }
+        function drawTriFaces(tris, rgb) {
+            rgb = rgb || [255, 215, 0];
+            var faces = [];
+            for (var t = 0; t < tris.length; t++) {
+                var a = project(tris[t][0][0], tris[t][0][1], tris[t][0][2]);
+                var b = project(tris[t][1][0], tris[t][1][1], tris[t][1][2]);
+                var d = project(tris[t][2][0], tris[t][2][1], tris[t][2][2]);
+                faces.push({ pts: [a, b, d], z: (a.z + b.z + d.z) / 3 });
+            }
+            faces.sort(function(a, b) { return a.z - b.z; });
+            c.lineWidth = 1;
+            c.strokeStyle = strokeFor(rgb);
+            for (var f = 0; f < faces.length; f++) {
+                var p = faces[f].pts;
+                var light = (f / Math.max(1, faces.length - 1)) * 0.4 - 0.12;
+                c.fillStyle = shadeRgb(rgb, light);
+                c.beginPath();
+                c.moveTo(p[0].sx, p[0].sy);
+                c.lineTo(p[1].sx, p[1].sy);
+                c.lineTo(p[2].sx, p[2].sy);
+                c.closePath();
+                c.fill();
+                c.stroke();
+            }
+        }
+        function drawCylinderY(cx0, y0, y1, radius, segments, rgb) {
+            var faces = [];
+            for (var i = 0; i < segments; i++) {
+                var a0 = (i / segments) * Math.PI * 2;
+                var a1 = ((i + 1) / segments) * Math.PI * 2;
+                var xA = cx0 + Math.cos(a0) * radius, zA = Math.sin(a0) * radius;
+                var xB = cx0 + Math.cos(a1) * radius, zB = Math.sin(a1) * radius;
+                var p0 = project(xA, y0, zA), p1 = project(xB, y0, zB);
+                var p2 = project(xB, y1, zB), p3 = project(xA, y1, zA);
+                faces.push({ pts: [p0, p1, p2, p3], z: (p0.z + p1.z + p2.z + p3.z) / 4 });
+            }
+            faces.sort(function(a, b) { return a.z - b.z; });
+            c.lineWidth = 0.8;
+            c.strokeStyle = strokeFor(rgb);
+            for (var f = 0; f < faces.length; f++) {
+                var p = faces[f].pts;
+                c.fillStyle = shadeRgb(rgb, (f / faces.length) * 0.4 - 0.15);
+                c.beginPath();
+                c.moveTo(p[0].sx, p[0].sy);
+                c.lineTo(p[1].sx, p[1].sy);
+                c.lineTo(p[2].sx, p[2].sy);
+                c.lineTo(p[3].sx, p[3].sy);
+                c.closePath();
+                c.fill();
+                c.stroke();
+            }
+        }
+        function drawCylinderX(x0, x1, cy0, cz0, radius, segments, rgb) {
+            var faces = [];
+            for (var i = 0; i < segments; i++) {
+                var a0 = (i / segments) * Math.PI * 2;
+                var a1 = ((i + 1) / segments) * Math.PI * 2;
+                var yA = cy0 + Math.cos(a0) * radius, zA = cz0 + Math.sin(a0) * radius;
+                var yB = cy0 + Math.cos(a1) * radius, zB = cz0 + Math.sin(a1) * radius;
+                var p0 = project(x0, yA, zA), p1 = project(x0, yB, zB);
+                var p2 = project(x1, yB, zB), p3 = project(x1, yA, zA);
+                faces.push({ pts: [p0, p1, p2, p3], z: (p0.z + p1.z + p2.z + p3.z) / 4 });
+            }
+            faces.sort(function(a, b) { return a.z - b.z; });
+            c.lineWidth = 0.8;
+            c.strokeStyle = strokeFor(rgb);
+            for (var f = 0; f < faces.length; f++) {
+                var p = faces[f].pts;
+                c.fillStyle = shadeRgb(rgb, (f / faces.length) * 0.45 - 0.12);
+                c.beginPath();
+                c.moveTo(p[0].sx, p[0].sy);
+                c.lineTo(p[1].sx, p[1].sy);
+                c.lineTo(p[2].sx, p[2].sy);
+                c.lineTo(p[3].sx, p[3].sy);
+                c.closePath();
+                c.fill();
+                c.stroke();
+            }
+        }
+        function drawEllipsoid(ex, ey, ez, rx, ry, rz, segU, segV, rgb) {
+            var faces = [];
+            for (var vi = 0; vi < segV; vi++) {
+                var v0 = -Math.PI / 2 + (vi / segV) * Math.PI;
+                var v1 = -Math.PI / 2 + ((vi + 1) / segV) * Math.PI;
+                for (var ui = 0; ui < segU; ui++) {
+                    var u0 = (ui / segU) * Math.PI * 2;
+                    var u1 = ((ui + 1) / segU) * Math.PI * 2;
+                    function sph(u, v) {
+                        return project(
+                            ex + rx * Math.cos(v) * Math.cos(u),
+                            ey + ry * Math.sin(v),
+                            ez + rz * Math.cos(v) * Math.sin(u)
+                        );
+                    }
+                    var p00 = sph(u0, v0), p10 = sph(u1, v0), p11 = sph(u1, v1), p01 = sph(u0, v1);
+                    faces.push({ pts: [p00, p10, p11, p01], z: (p00.z + p10.z + p11.z + p01.z) / 4 });
+                }
+            }
+            faces.sort(function(a, b) { return a.z - b.z; });
+            c.lineWidth = 0.5;
+            c.strokeStyle = strokeFor(rgb);
+            for (var f = 0; f < faces.length; f++) {
+                var p = faces[f].pts;
+                c.fillStyle = shadeRgb(rgb, (f / faces.length) * 0.5 - 0.18);
+                c.beginPath();
+                c.moveTo(p[0].sx, p[0].sy);
+                c.lineTo(p[1].sx, p[1].sy);
+                c.lineTo(p[2].sx, p[2].sy);
+                c.lineTo(p[3].sx, p[3].sy);
+                c.closePath();
+                c.fill();
+                c.stroke();
+            }
         }
         c.save();
         c.strokeStyle = '#FFD700';
@@ -498,6 +696,99 @@ if (typeof window.currentMedia === 'undefined') {
                     c.stroke();
                 }
             }
+        } else if (shape3dType === 'airplane') {
+            // Avion plus réaliste : fuselage métallique, ailes, moteurs, cockpit, empennage
+            var metal = [210, 218, 230];
+            var wing = [175, 185, 200];
+            var accent = [35, 90, 170];
+            var dark = [55, 60, 70];
+            var engine = [90, 95, 105];
+            // Fuselage principal (cylindre métallique)
+            drawCylinderX(-1.2, 0.9, 0, 0, 0.15, 12, metal);
+            // Nez / cockpit
+            drawTriFaces([
+                [[0.85, 0.14, 0.14], [1.35, 0.02, 0], [0.85, 0.14, -0.14]],
+                [[0.85, -0.14, 0.14], [1.35, 0.02, 0], [0.85, 0.14, 0.14]],
+                [[0.85, -0.14, -0.14], [1.35, 0.02, 0], [0.85, -0.14, 0.14]],
+                [[0.85, 0.14, -0.14], [1.35, 0.02, 0], [0.85, -0.14, -0.14]],
+                [[0.85, 0.14, 0.14], [0.85, 0.14, -0.14], [0.85, -0.14, -0.14]],
+                [[0.85, 0.14, 0.14], [0.85, -0.14, -0.14], [0.85, -0.14, 0.14]]
+            ], [120, 170, 210]);
+            // Bandes hublots
+            drawBoxFaces(-0.55, 0.02, 0.13, 0.55, 0.1, 0.145, accent);
+            drawBoxFaces(-0.55, 0.02, -0.145, 0.55, 0.1, -0.13, accent);
+            // Ailes
+            drawBoxFaces(-0.25, -0.04, -1.35, 0.35, 0.04, 1.35, wing);
+            drawBoxFaces(-0.05, -0.02, -1.35, 0.15, 0.06, -0.95, wing);
+            drawBoxFaces(-0.05, -0.02, 0.95, 0.15, 0.06, 1.35, wing);
+            // Moteurs sous ailes
+            drawBoxFaces(-0.05, -0.18, -0.95, 0.35, -0.02, -0.7, engine);
+            drawBoxFaces(-0.05, -0.18, 0.7, 0.35, -0.02, 0.95, engine);
+            drawBoxFaces(0.35, -0.14, -0.9, 0.48, -0.06, -0.75, dark);
+            drawBoxFaces(0.35, -0.14, 0.75, 0.48, -0.06, 0.9, dark);
+            // Empennage
+            drawBoxFaces(-1.15, -0.02, -0.55, -0.85, 0.06, 0.55, wing);
+            drawBoxFaces(-1.15, 0.0, -0.04, -0.85, 0.55, 0.04, wing);
+            // Queue arrière
+            drawBoxFaces(-1.35, -0.08, -0.08, -1.15, 0.08, 0.08, metal);
+            // Train d'atterrissage simplifié
+            drawBoxFaces(0.15, -0.28, -0.04, 0.22, -0.14, 0.04, dark);
+            drawBoxFaces(-0.55, -0.28, -0.5, -0.48, -0.14, -0.44, dark);
+            drawBoxFaces(-0.55, -0.28, 0.44, -0.48, -0.14, 0.5, dark);
+        } else if (shape3dType === 'tree') {
+            // Arbre réaliste : tronc brun cylindrique + feuillage en masses vertes
+            var bark = [92, 58, 32];
+            var barkDark = [70, 42, 22];
+            var leaf = [46, 125, 50];
+            var leafMid = [34, 110, 42];
+            var leafDark = [24, 85, 34];
+            var leafLight = [70, 150, 65];
+            // Tronc
+            drawCylinderY(0, -1.05, 0.15, 0.16, 10, bark);
+            drawCylinderY(0, 0.05, 0.35, 0.12, 8, barkDark);
+            // Racines / base
+            drawBoxFaces(-0.28, -1.1, -0.08, -0.12, -0.95, 0.08, barkDark);
+            drawBoxFaces(0.12, -1.1, -0.08, 0.28, -0.95, 0.08, barkDark);
+            // Branches
+            drawBoxFaces(-0.05, 0.15, -0.05, 0.45, 0.28, 0.05, bark);
+            drawBoxFaces(-0.45, 0.2, -0.05, 0.05, 0.32, 0.05, barkDark);
+            // Masses de feuillage (ellipsoïdes décalées)
+            drawEllipsoid(0, 0.55, 0, 0.75, 0.55, 0.7, 10, 7, leaf);
+            drawEllipsoid(-0.35, 0.75, 0.15, 0.5, 0.4, 0.45, 8, 6, leafMid);
+            drawEllipsoid(0.35, 0.7, -0.2, 0.48, 0.38, 0.42, 8, 6, leafDark);
+            drawEllipsoid(0.05, 1.05, 0.05, 0.42, 0.35, 0.4, 8, 6, leafLight);
+            drawEllipsoid(-0.15, 0.4, -0.35, 0.4, 0.32, 0.38, 8, 6, leafMid);
+        } else if (shape3dType === 'human') {
+            // Silhouette humaine plus réaliste : proportions, peau, vêtements
+            var skin = [224, 172, 135];
+            var skinShadow = [196, 140, 110];
+            var hair = [45, 32, 22];
+            var shirt = [52, 110, 180];
+            var pants = [45, 55, 75];
+            var shoes = [35, 30, 28];
+            // Tête + cou + cheveux
+            drawEllipsoid(0, 0.78, 0, 0.22, 0.26, 0.2, 10, 8, skin);
+            drawEllipsoid(0, 0.9, -0.02, 0.23, 0.14, 0.2, 8, 6, hair);
+            drawCylinderY(0, 0.48, 0.58, 0.08, 8, skinShadow);
+            // Torse (chemise)
+            drawBoxFaces(-0.32, -0.05, -0.14, 0.32, 0.48, 0.14, shirt);
+            drawBoxFaces(-0.28, 0.35, -0.15, 0.28, 0.48, 0.15, [60, 125, 195]);
+            // Bras
+            drawBoxFaces(-0.55, 0.05, -0.08, -0.32, 0.42, 0.08, shirt);
+            drawBoxFaces(0.32, 0.05, -0.08, 0.55, 0.42, 0.08, shirt);
+            drawBoxFaces(-0.58, -0.28, -0.07, -0.4, 0.08, 0.07, skin);
+            drawBoxFaces(0.4, -0.28, -0.07, 0.58, 0.08, 0.07, skin);
+            // Mains
+            drawEllipsoid(-0.5, -0.34, 0, 0.08, 0.1, 0.06, 6, 5, skinShadow);
+            drawEllipsoid(0.5, -0.34, 0, 0.08, 0.1, 0.06, 6, 5, skinShadow);
+            // Jambes (pantalon)
+            drawBoxFaces(-0.28, -0.72, -0.11, -0.04, -0.05, 0.11, pants);
+            drawBoxFaces(0.04, -0.72, -0.11, 0.28, -0.05, 0.11, pants);
+            // Chaussures
+            drawBoxFaces(-0.3, -0.95, -0.14, -0.02, -0.72, 0.12, shoes);
+            drawBoxFaces(0.02, -0.95, -0.14, 0.3, -0.72, 0.12, shoes);
+            // Ceinture
+            drawBoxFaces(-0.32, -0.08, -0.15, 0.32, -0.02, 0.15, [30, 30, 35]);
         }
         c.restore();
     }
@@ -506,6 +797,7 @@ if (typeof window.currentMedia === 'undefined') {
         try {
             console.log('🎬 selectShape3d appelée avec type:', shape3dType);
             if (typeof window.closeObjets3dSubmenu === 'function') window.closeObjets3dSubmenu();
+            if (typeof window.closeImages3dSubmenu === 'function') window.closeImages3dSubmenu();
             var imageElement = getMediaEl();
             var currentCanvas = document.getElementById('editingCanvas');
             if (!currentCanvas || !imageElement || !isMediaReady(imageElement)) {
@@ -514,7 +806,9 @@ if (typeof window.currentMedia === 'undefined') {
             }
             var cw = currentCanvas.width || imageElement.offsetWidth;
             var ch = currentCanvas.height || imageElement.offsetHeight;
-            var size = (shape3dType === 'hexagon3d') ? 70 : 80; // hexagone 3D : 70x70
+            var size = (shape3dType === 'hexagon3d') ? 70
+                : (shape3dType === 'airplane' || shape3dType === 'tree' || shape3dType === 'human') ? 130
+                : 80;
             var nx = (cw / 2) - size / 2;
             var ny = (ch / 2) - size / 2;
             if (!window.addedElements) window.addedElements = [];
@@ -544,6 +838,176 @@ if (typeof window.currentMedia === 'undefined') {
             if (typeof redrawCanvas === 'function') redrawCanvas();
             if (typeof updateCanvasPointerEvents === 'function') updateCanvasPointerEvents();
         } catch (err) { console.error('selectShape3d:', err); }
+    };
+
+    // Dessine une image réelle sur un plan 3D (rotationX/rotationY)
+    function drawImage3d(assetId, x, y, w, h, useCtx, rotationX, rotationY) {
+        var c = useCtx || window.ctx || ctx;
+        if (!c) return;
+        var img = getImage3dElement(assetId);
+        if (!img) {
+            // Placeholder si l'image n'est pas encore chargée
+            c.save();
+            c.strokeStyle = '#FFD700';
+            c.lineWidth = 2;
+            c.strokeRect(x, y, w, h);
+            c.restore();
+            return;
+        }
+        var rx = rotationX || 0, ry = rotationY || 0;
+        var cx = x + w / 2, cy = y + h / 2;
+        var scaleX = w / 2, scaleY = h / 2;
+        function rotateX(px, py, pz) {
+            var cos = Math.cos(rx), sin = Math.sin(rx);
+            return { x: px, y: py * cos - pz * sin, z: py * sin + pz * cos };
+        }
+        function rotateY(px, py, pz) {
+            var cos = Math.cos(ry), sin = Math.sin(ry);
+            return { x: px * cos + pz * sin, y: py, z: -px * sin + pz * cos };
+        }
+        function project(px, py, pz) {
+            var r = rotateY(px, py, pz);
+            r = rotateX(r.x, r.y, r.z);
+            var persp = 1 / (2.2 - r.z * 0.35);
+            return { x: cx + scaleX * r.x * persp, y: cy - scaleY * r.y * persp, z: r.z };
+        }
+        // Coins du plan (u,v) : tl, tr, br, bl en coords normalisées
+        var tl = project(-1, 1, 0);
+        var tr = project(1, 1, 0);
+        var br = project(1, -1, 0);
+        var bl = project(-1, -1, 0);
+
+        function lerpPt(a, b, t) {
+            return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+        }
+
+        var iw = img.naturalWidth || img.width;
+        var ih = img.naturalHeight || img.height;
+        if (!iw || !ih) {
+            c.save();
+            c.drawImage(img, x, y, w, h);
+            c.restore();
+            return;
+        }
+
+        var steps = 16;
+        c.save();
+        for (var yi = 0; yi < steps; yi++) {
+            var v0 = yi / steps;
+            var v1 = (yi + 1) / steps;
+            var topL = lerpPt(tl, bl, v0);
+            var topR = lerpPt(tr, br, v0);
+            var botL = lerpPt(tl, bl, v1);
+            var botR = lerpPt(tr, br, v1);
+            for (var xi = 0; xi < steps; xi++) {
+                var u0 = xi / steps;
+                var u1 = (xi + 1) / steps;
+                var p00 = lerpPt(topL, topR, u0);
+                var p10 = lerpPt(topL, topR, u1);
+                var p01 = lerpPt(botL, botR, u0);
+
+                var sx = u0 * iw;
+                var sy = v0 * ih;
+                var sw = Math.max(1, (u1 - u0) * iw);
+                var sh = Math.max(1, (v1 - v0) * ih);
+
+                c.save();
+                c.beginPath();
+                c.moveTo(p00.x, p00.y);
+                c.lineTo(p10.x, p10.y);
+                c.lineTo(lerpPt(botL, botR, u1).x, lerpPt(botL, botR, u1).y);
+                c.lineTo(p01.x, p01.y);
+                c.closePath();
+                c.clip();
+
+                var dx1 = p10.x - p00.x;
+                var dy1 = p10.y - p00.y;
+                var dx2 = p01.x - p00.x;
+                var dy2 = p01.y - p00.y;
+                c.transform(dx1 / sw, dy1 / sw, dx2 / sh, dy2 / sh, p00.x, p00.y);
+                try {
+                    c.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+                } catch (e) { /* ignore draw errors during load */ }
+                c.restore();
+            }
+        }
+        // Contour léger pour lisibilité
+        c.beginPath();
+        c.moveTo(tl.x, tl.y);
+        c.lineTo(tr.x, tr.y);
+        c.lineTo(br.x, br.y);
+        c.lineTo(bl.x, bl.y);
+        c.closePath();
+        c.strokeStyle = 'rgba(255, 215, 0, 0.35)';
+        c.lineWidth = 1;
+        c.stroke();
+        c.restore();
+    }
+    window.drawImage3d = drawImage3d;
+
+    window.selectImage3d = function(assetId) {
+        try {
+            var asset = window.IMAGE_3D_ASSETS && window.IMAGE_3D_ASSETS[assetId];
+            if (!asset) {
+                alert('Image 3D introuvable: ' + assetId);
+                return;
+            }
+            if (typeof window.closeImages3dSubmenu === 'function') window.closeImages3dSubmenu();
+            var imageElement = getMediaEl();
+            var currentCanvas = document.getElementById('editingCanvas');
+            if (!currentCanvas || !imageElement || !isMediaReady(imageElement)) {
+                alert('Vidéo ou canvas non prêt.');
+                return;
+            }
+            var cw = currentCanvas.width || imageElement.offsetWidth;
+            var ch = currentCanvas.height || imageElement.offsetHeight;
+            var sizeW = Math.min(180, Math.max(100, cw * 0.28));
+            var sizeH = sizeW * 0.75;
+            var img = getImage3dElement(assetId);
+            if (img && img.naturalWidth && img.naturalHeight) {
+                var ratio = img.naturalWidth / img.naturalHeight;
+                if (ratio >= 1) {
+                    sizeH = sizeW / ratio;
+                } else {
+                    sizeH = sizeW;
+                    sizeW = sizeH * ratio;
+                }
+            }
+            var nx = (cw / 2) - sizeW / 2;
+            var ny = (ch / 2) - sizeH / 2;
+            if (!window.addedElements) window.addedElements = [];
+            var id = 'image3d_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            var el = {
+                type: 'image3d',
+                id: id,
+                assetId: assetId,
+                label: asset.label,
+                src: asset.src,
+                x: nx,
+                y: ny,
+                width: sizeW,
+                height: sizeH,
+                rotationX: 0.18,
+                rotationY: -0.25,
+                addedAtTime: getCurrentMediaTime()
+            };
+            window.addedElements.push(el);
+            window.selectedElement = el;
+            if (typeof selectedElement !== 'undefined') selectedElement = el;
+            if (currentCanvas) {
+                currentCanvas.style.pointerEvents = 'auto';
+                currentCanvas.style.zIndex = '100';
+            }
+            // Si l'image n'est pas encore prête, redessiner à l'onload
+            var cached = window.IMAGE_3D_CACHE[assetId];
+            if (cached && !cached.complete) {
+                cached.onload = function() {
+                    if (typeof redrawCanvas === 'function') redrawCanvas();
+                };
+            }
+            if (typeof redrawCanvas === 'function') redrawCanvas();
+            if (typeof updateCanvasPointerEvents === 'function') updateCanvasPointerEvents();
+        } catch (err) { console.error('selectImage3d:', err); }
     };
     
     // Définir drawShape AVANT selectShape pour qu'elle soit accessible
@@ -1546,6 +2010,11 @@ function drawElementToExportCtx(element, ctx, scaleX, scaleY) {
         var sx = element.x * scaleX, sy = element.y * scaleY, sw = element.width * scaleX, sh = element.height * scaleY;
         if (typeof drawShape3d === 'function') drawShape3d(element.shape3dType, sx, sy, sw, sh, ctx, element.rotationX, element.rotationY);
         ctx.restore();
+    } else if (element.type === 'image3d') {
+        ctx.save();
+        var isx = element.x * scaleX, isy = element.y * scaleY, isw = element.width * scaleX, ish = element.height * scaleY;
+        if (typeof drawImage3d === 'function') drawImage3d(element.assetId, isx, isy, isw, ish, ctx, element.rotationX, element.rotationY);
+        ctx.restore();
     } else if (element.type === 'text') {
         ctx.save();
         var scaledX = element.x * scaleX, scaledY = element.y * scaleY, scaledFontSize = (element.fontSize || 24) * scaleX;
@@ -2141,6 +2610,9 @@ function redrawCanvasImpl() {
                     } else if (element.type === 'shape3d' && typeof drawShape3d === 'function') {
                         drawShape3d(element.shape3dType, element.x, element.y, element.width, element.height, currentCtx, element.rotationX, element.rotationY);
                         if (currentSelectedElement && element.id === currentSelectedElement.id) selectedElementDrawn = true;
+                    } else if (element.type === 'image3d' && typeof drawImage3d === 'function') {
+                        drawImage3d(element.assetId, element.x, element.y, element.width, element.height, currentCtx, element.rotationX, element.rotationY);
+                        if (currentSelectedElement && element.id === currentSelectedElement.id) selectedElementDrawn = true;
                     }
                 } catch (err) { console.error('Erreur dessin élément:', err); }
             });
@@ -2178,6 +2650,17 @@ function redrawCanvasImpl() {
                         currentSelectedElement.rotationX,
                         currentSelectedElement.rotationY
                     );
+                } else if (currentSelectedElement.type === 'image3d' && typeof drawImage3d === 'function') {
+                    drawImage3d(
+                        currentSelectedElement.assetId,
+                        currentSelectedElement.x,
+                        currentSelectedElement.y,
+                        currentSelectedElement.width,
+                        currentSelectedElement.height,
+                        currentCtx,
+                        currentSelectedElement.rotationX,
+                        currentSelectedElement.rotationY
+                    );
                 } else if (currentSelectedElement.type === 'text' && typeof drawTextOnCanvas === 'function') {
                     drawTextOnCanvas(currentSelectedElement.text, currentSelectedElement.x, currentSelectedElement.y, currentSelectedElement.id);
                 }
@@ -2186,7 +2669,7 @@ function redrawCanvasImpl() {
             }
         }
 
-        if (currentSelectedElement && (currentSelectedElement.type === 'shape' || currentSelectedElement.type === 'shape3d' || currentSelectedElement.type === 'text' || currentSelectedElement.type === 'line') && typeof drawResizeHandles === 'function') {
+        if (currentSelectedElement && (currentSelectedElement.type === 'shape' || currentSelectedElement.type === 'shape3d' || currentSelectedElement.type === 'image3d' || currentSelectedElement.type === 'text' || currentSelectedElement.type === 'line') && typeof drawResizeHandles === 'function') {
             try { drawResizeHandles(currentSelectedElement); } catch (err) { console.error('Erreur poignées:', err); }
         }
     } catch (error) {
@@ -2226,7 +2709,7 @@ function drawResizeHandles(element) {
             {x: element.x, y: element.y + element.height}, // Coin inférieur gauche
             {x: element.x, y: element.y + element.height/2} // Milieu gauche
         );
-    } else if (element.type === 'shape3d') {
+    } else if (element.type === 'shape3d' || element.type === 'image3d') {
         handles.push(
             {x: element.x, y: element.y},
             {x: element.x + element.width/2, y: element.y},
@@ -2279,7 +2762,7 @@ function getResizeHandleAtPosition(x, y, element) {
             {x: element.x, y: element.y + element.height, type: 'sw'},
             {x: element.x, y: element.y + element.height/2, type: 'w'}
         );
-    } else if (element.type === 'shape3d') {
+    } else if (element.type === 'shape3d' || element.type === 'image3d') {
         handles.push(
             {x: element.x, y: element.y, type: 'nw'},
             {x: element.x + element.width/2, y: element.y, type: 'n'},
@@ -2302,17 +2785,6 @@ function getResizeHandleAtPosition(x, y, element) {
     } else if (element.type === 'line') {
         handles.push({ x: element.x1, y: element.y1, type: 'start' });
         handles.push({ x: element.x2, y: element.y2, type: 'end' });
-    } else if (element.type === 'shape3d') {
-        handles.push(
-            {x: element.x, y: element.y, type: 'nw'},
-            {x: element.x + element.width/2, y: element.y, type: 'n'},
-            {x: element.x + element.width, y: element.y, type: 'ne'},
-            {x: element.x + element.width, y: element.y + element.height/2, type: 'e'},
-            {x: element.x + element.width, y: element.y + element.height, type: 'se'},
-            {x: element.x + element.width/2, y: element.y + element.height, type: 's'},
-            {x: element.x, y: element.y + element.height, type: 'sw'},
-            {x: element.x, y: element.y + element.height/2, type: 'w'}
-        );
     }
     
     for (let handle of handles) {
@@ -2361,7 +2833,7 @@ function getElementAtPosition(x, y) {
                 y >= element.y && y <= element.y + element.height) {
                 return element;
             }
-        } else if (element.type === 'shape3d') {
+        } else if (element.type === 'shape3d' || element.type === 'image3d') {
             if (x >= element.x && x <= element.x + element.width &&
                 y >= element.y && y <= element.y + element.height) {
                 return element;
@@ -2411,7 +2883,7 @@ function setupCanvasEvents() {
             var coords = getCanvasCoords(clientX, clientY);
             if (!coords) return false;
             var el = getElementAtPosition(coords.x, coords.y);
-            return !!(el && (el.type === 'line' || el.type === 'shape' || el.type === 'text' || el.type === 'shape3d'));
+            return !!(el && (el.type === 'line' || el.type === 'shape' || el.type === 'text' || el.type === 'shape3d' || el.type === 'image3d'));
         }
         function isInAddMode() {
             return !!(currentShape || currentLineType || isTextMode || isDrawMode || isMarkerMode || isEraserMode);
@@ -2521,7 +2993,7 @@ function setupCanvasEvents() {
         if (clickedElement && !isTextMode && !currentShape && !isDrawMode && !isMarkerMode && !currentLineType) {
             selectedElement = clickedElement;
             window.selectedElement = clickedElement;
-            if (clickedElement.type === 'shape3d' && (e.shiftKey || e.altKey || window.rotateNextShape3dDrag)) {
+            if (isRotatable3dType(clickedElement.type) && (e.shiftKey || e.altKey || window.rotateNextShape3dDrag)) {
                 e.preventDefault();
                 e.stopPropagation();
                 isRotating = true;
@@ -2535,7 +3007,7 @@ function setupCanvasEvents() {
                     const c = getCanvasCoords(ev.clientX, ev.clientY);
                     if (!c) return;
                     const cur = window.selectedElement || selectedElement;
-                    if (!cur || cur.type !== 'shape3d') return;
+                    if (!cur || !isRotatable3dType(cur.type)) return;
                     canvas.style.cursor = 'grabbing';
                     const dx = c.x - startX, dy = c.y - startY;
                     cur.rotationY = initialRotationY + dx * 0.012;
@@ -2634,7 +3106,7 @@ function setupCanvasEvents() {
             const dx = currentX - startX;
             const dy = currentY - startY;
             
-            if (currentSelectedForResize.type === 'shape' || currentSelectedForResize.type === 'shape3d') {
+            if (currentSelectedForResize.type === 'shape' || currentSelectedForResize.type === 'shape3d' || currentSelectedForResize.type === 'image3d') {
                 switch(resizeHandle.type) {
                     case 'nw':
                         currentSelectedForResize.x = initialElementState.x + dx;
@@ -2720,7 +3192,7 @@ function setupCanvasEvents() {
         
         // Rotation 3D (objet 3D sélectionné + Maj enfoncée + glisser)
         const currentSelectedForRotate = window.selectedElement || selectedElement;
-        if (isRotating && currentSelectedForRotate && currentSelectedForRotate.type === 'shape3d') {
+        if (isRotating && currentSelectedForRotate && isRotatable3dType(currentSelectedForRotate.type)) {
             canvas.style.cursor = 'grabbing';
             const dx = currentX - startX;
             const dy = currentY - startY;
@@ -2786,7 +3258,7 @@ function setupCanvasEvents() {
             // Vérifier si on survole un élément pour changer le curseur
             const hoveredElement = getElementAtPosition(currentX, currentY);
             if (hoveredElement && !isTextMode && !currentShape && !isDrawMode && !isMarkerMode && !isEraserMode && !currentLineType) {
-                canvas.style.cursor = (hoveredElement.type === 'shape3d' ? 'grab' : 'move');
+                canvas.style.cursor = (isRotatable3dType(hoveredElement.type) ? 'grab' : 'move');
             } else if (isTextMode) {
                 canvas.style.cursor = 'text';
             } else if (currentShape || currentLineType || isDrawMode || isMarkerMode || isEraserMode) {
@@ -2977,7 +3449,7 @@ function setupCanvasEvents() {
         
         const elementAtPosition = getElementAtPosition(x, y);
         
-        if (elementAtPosition && (elementAtPosition.type === 'shape' || elementAtPosition.type === 'shape3d' || elementAtPosition.type === 'text' || elementAtPosition.type === 'line')) {
+        if (elementAtPosition && (elementAtPosition.type === 'shape' || elementAtPosition.type === 'shape3d' || elementAtPosition.type === 'image3d' || elementAtPosition.type === 'text' || elementAtPosition.type === 'line')) {
             selectedElement = elementAtPosition;
             window.selectedElement = elementAtPosition;
             setTimeout(function() {
@@ -2991,7 +3463,7 @@ function setupCanvasEvents() {
                 contextMenu.style.left = e.clientX + 'px';
                 contextMenu.style.top = e.clientY + 'px';
                 const rotateBtn = document.getElementById('contextMenuRotateShape3d');
-                if (rotateBtn) rotateBtn.style.display = (elementAtPosition.type === 'shape3d') ? 'block' : 'none';
+                if (rotateBtn) rotateBtn.style.display = isRotatable3dType(elementAtPosition.type) ? 'block' : 'none';
             }
         } else {
             // Masquer le menu si on clique ailleurs

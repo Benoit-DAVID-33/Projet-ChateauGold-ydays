@@ -57,6 +57,7 @@
             <button class="tool-btn" onclick="event.stopPropagation(); event.preventDefault(); if(typeof window.selectTool === 'function') { window.selectTool('lignes'); } return false;"><i data-lucide="minus" style="width:15px;height:15px;vertical-align:middle;margin-right:6px;"></i> Lignes</button>
             <button class="tool-btn" onclick="event.stopPropagation(); event.preventDefault(); if(typeof window.selectTool === 'function') { window.selectTool('dessin'); } return false;"><i data-lucide="brush" style="width:15px;height:15px;vertical-align:middle;margin-right:6px;"></i> Dessin</button>
             <button class="tool-btn" onclick="event.stopPropagation(); event.preventDefault(); if(typeof window.selectTool === 'function') { window.selectTool('objets3d'); } return false;"><i data-lucide="box" style="width:15px;height:15px;vertical-align:middle;margin-right:6px;"></i> Objets 3D</button>
+            <button class="tool-btn" onclick="event.stopPropagation(); event.preventDefault(); if(typeof window.selectTool === 'function') { window.selectTool('images3d'); } return false;"><i data-lucide="images" style="width:15px;height:15px;vertical-align:middle;margin-right:6px;"></i> Images 3D</button>
         </div>
     </div>
     
@@ -154,6 +155,70 @@
             <button class="shape-btn" onclick="if(typeof window.selectShape3d === 'function') { window.selectShape3d('hexagon3d'); } return false;" style="display: flex; align-items: center; gap: 10px; padding: 12px 15px;">
                 <span style="font-size: 24px; color: #0066CC;">⬢</span>
                 <span style="color: #FFD700;">Hexagone 3D</span>
+            </button>
+            <p style="padding: 10px 15px; color: #888; font-size: 12px; margin: 8px 0 0 0; border-top: 1px solid #eee;">Maintenez <kbd>Maj</kbd> ou <kbd>Alt</kbd> + glisser pour faire tourner l’objet. Ou clic droit → « Faire tourner », puis glisser.</p>
+        </div>
+    </div>
+
+    <!-- Sous-menu Images 3D -->
+    <div class="shapes-submenu tools-menu-left" id="images3dSubmenu" style="position: fixed !important; top: 0 !important; left: -100vw !important; right: auto !important; width: min(92vw, 350px) !important; height: 100vh !important; background: white !important; z-index: 2001 !important; display: flex !important; flex-direction: column !important; box-shadow: 4px 0 20px rgba(0, 0, 0, 0.3) !important; transition: left 0.4s ease-in-out;">
+        <div class="shapes-submenu-header">
+            <button class="shapes-back-btn" onclick="if(typeof window.closeImages3dSubmenu === 'function') { window.closeImages3dSubmenu(); } return false;">← Retour</button>
+            <h3>Images 3D</h3>
+        </div>
+        <div class="shapes-submenu-content" id="images3dSubmenuContent">
+            <p style="padding: 10px 15px; color: #666; margin: 0;">Choisissez une forme 3D à placer sur la vidéo.</p>
+            <button class="shape-btn" onclick="if(typeof window.selectShape3d === 'function') { window.selectShape3d('airplane'); } return false;" style="display: flex; align-items: center; gap: 10px; padding: 12px 15px;">
+                <span style="font-size: 24px;">✈️</span>
+                <span style="color: #FFD700;">Avion</span>
+            </button>
+            <button class="shape-btn" onclick="if(typeof window.selectShape3d === 'function') { window.selectShape3d('tree'); } return false;" style="display: flex; align-items: center; gap: 10px; padding: 12px 15px;">
+                <span style="font-size: 24px;">🌳</span>
+                <span style="color: #FFD700;">Arbre</span>
+            </button>
+            <button class="shape-btn" onclick="if(typeof window.selectShape3d === 'function') { window.selectShape3d('human'); } return false;" style="display: flex; align-items: center; gap: 10px; padding: 12px 15px;">
+                <span style="font-size: 24px;">🧍</span>
+                <span style="color: #FFD700;">Humain</span>
+            </button>
+            <button class="shape-btn" onclick="if(typeof window.selectShape3d === 'function') { window.selectShape3d('car'); } return false;" style="display: flex; align-items: center; gap: 10px; padding: 12px 15px;">
+                <span style="font-size: 24px;">🚗</span>
+                <span style="color: #FFD700;">Voiture</span>
+            </button>
+            <button class="shape-btn" onclick="if(typeof window.selectShape3d === 'function') { window.selectShape3d('house'); } return false;" style="display: flex; align-items: center; gap: 10px; padding: 12px 15px;">
+                <span style="font-size: 24px;">🏠</span>
+                <span style="color: #FFD700;">Maison</span>
+            </button>
+            <button class="shape-btn" onclick="if(typeof window.selectShape3d === 'function') { window.selectShape3d('dog'); } return false;" style="display: flex; align-items: center; gap: 10px; padding: 12px 15px;">
+                <span style="font-size: 24px;">🐕</span>
+                <span style="color: #FFD700;">Chien</span>
+            </button>
+            <button class="shape-btn" onclick="if(typeof window.selectShape3d === 'function') { window.selectShape3d('lamp'); } return false;" style="display: flex; align-items: center; gap: 10px; padding: 12px 15px;">
+                <span style="font-size: 24px;">💡</span>
+                <span style="color: #FFD700;">Lampe</span>
+            </button>
+            <button class="shape-btn" onclick="if(typeof window.selectShape3d === 'function') { window.selectShape3d('camera'); } return false;" style="display: flex; align-items: center; gap: 10px; padding: 12px 15px;">
+                <span style="font-size: 24px;">📷</span>
+                <span style="color: #FFD700;">Caméra</span>
+            </button>
+            <button class="shape-btn" onclick="if(typeof window.selectShape3d === 'function') { window.selectShape3d('sun'); } return false;" style="display: flex; align-items: center; gap: 10px; padding: 12px 15px;">
+                <span style="font-size: 24px;">☀️</span>
+                <span style="color: #FFD700;">Soleil / Lune</span>
+            </button>
+            <button class="shape-btn" onclick="if(typeof window.selectShape3d === 'function') { window.selectShape3d('cloud'); } return false;" style="display: flex; align-items: center; gap: 10px; padding: 12px 15px;">
+                <span style="font-size: 24px;">☁️</span>
+                <span style="color: #FFD700;">Nuage</span>
+            </button>
+            <button class="shape-btn" onclick="if(typeof window.selectShape3d === 'function') { window.selectShape3d('deadtree'); } return false;" style="display: flex; align-items: center; gap: 10px; padding: 12px 15px;">
+                <span style="font-size: 24px;">🪵</span>
+                <span style="color: #FFD700;">Arbre mort / Rocher</span>
+            </button>
+            <button class="shape-btn" onclick="if(typeof window.selectShape3d === 'function') { window.selectShape3d('bridge'); } return false;" style="display: flex; align-items: center; gap: 10px; padding: 12px 15px;">
+                <span style="font-size: 24px;">🌉</span>
+                <span style="color: #FFD700;">Pont / Panneau</span>
+            </button>
+            <button class="shape-btn" onclick="if(typeof window.selectShape3d === 'function') { window.selectShape3d('chair'); } return false;" style="display: flex; align-items: center; gap: 10px; padding: 12px 15px;">
+                <span style="font-size: 24px;">🪑</span>
+                <span style="color: #FFD700;">Fauteuil / Table</span>
             </button>
             <p style="padding: 10px 15px; color: #888; font-size: 12px; margin: 8px 0 0 0; border-top: 1px solid #eee;">Maintenez <kbd>Maj</kbd> ou <kbd>Alt</kbd> + glisser pour faire tourner l’objet. Ou clic droit → « Faire tourner », puis glisser.</p>
         </div>
@@ -499,7 +564,7 @@ window.updatePromptPreview = function() {
     const elementsData = window.PromptGenerator.generateElementsDescription(window.addedElements || [], mediaInfo, userIntent);
     
     const preview = `RÉSUMÉ:
-${elementsData.summary.totalElements} éléments (${elementsData.summary.shapes} formes${elementsData.summary.shape3d ? ', ' + elementsData.summary.shape3d + ' objet(s) 3D' : ''}, ${elementsData.summary.texts} textes, ${elementsData.summary.lines} lignes)
+${elementsData.summary.totalElements} éléments (${elementsData.summary.shapes} formes${elementsData.summary.shape3d ? ', ' + elementsData.summary.shape3d + ' objet(s) 3D' : ''}${elementsData.summary.image3d ? ', ' + elementsData.summary.image3d + ' image(s) 3D' : ''}, ${elementsData.summary.texts} textes, ${elementsData.summary.lines} lignes)
 
 DISPOSITION:
 ${elementsData.description.substring(0, 300)}...

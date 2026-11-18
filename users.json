@@ -10,5 +10,9 @@
   "mbe": {
     "email": "mbesob55@gmail.com",
     "password": "scrypt:32768:8:1$muhfLsxw2JqmjYRs$47d70cfd4f76f567abfce4b27e9663dd9acec3069a80220d8caa5ed63573e81e929ac6ab5ab8ad74fe37dcef823f2c0ddbd61d5eb3387d4a2e6c19e366f3810f"
+  },
+  "ricardo": {
+    "email": "ricardo.mbesob@ynov.com",
+    "password": "scrypt:32768:8:1$wv7OOlL4ea0Aifdc$2c4e740cca225cbdc8fe5d0df14505cacdc6d31c7354a4f29382deda292f953864a078a075f856cbb5299e08a7995cf53098877d38b8ad8911eb684fb9b0205e"
   }
 }
