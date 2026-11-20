@@ -789,6 +789,161 @@ if (typeof window.currentMedia === 'undefined') {
             drawBoxFaces(0.02, -0.95, -0.14, 0.3, -0.72, 0.12, shoes);
             // Ceinture
             drawBoxFaces(-0.32, -0.08, -0.15, 0.32, -0.02, 0.15, [30, 30, 35]);
+        } else if (shape3dType === 'car') {
+            var body = [200, 45, 45];
+            var bodyDark = [150, 30, 30];
+            var glass = [120, 170, 210];
+            var tire = [30, 30, 32];
+            var rim = [180, 180, 185];
+            var chrome = [200, 205, 210];
+            drawBoxFaces(-0.95, -0.18, -0.42, 0.95, 0.18, 0.42, body);
+            drawBoxFaces(-0.45, 0.18, -0.38, 0.4, 0.48, 0.38, bodyDark);
+            drawBoxFaces(-0.35, 0.22, -0.39, 0.3, 0.45, 0.39, glass);
+            drawBoxFaces(0.55, -0.05, -0.43, 0.85, 0.12, 0.43, chrome);
+            drawBoxFaces(-0.9, -0.05, -0.43, -0.7, 0.08, 0.43, chrome);
+            drawEllipsoid(-0.55, -0.28, 0.45, 0.22, 0.22, 0.1, 8, 6, tire);
+            drawEllipsoid(0.55, -0.28, 0.45, 0.22, 0.22, 0.1, 8, 6, tire);
+            drawEllipsoid(-0.55, -0.28, -0.45, 0.22, 0.22, 0.1, 8, 6, tire);
+            drawEllipsoid(0.55, -0.28, -0.45, 0.22, 0.22, 0.1, 8, 6, tire);
+            drawEllipsoid(-0.55, -0.28, 0.45, 0.1, 0.1, 0.05, 6, 4, rim);
+            drawEllipsoid(0.55, -0.28, 0.45, 0.1, 0.1, 0.05, 6, 4, rim);
+            drawBoxFaces(0.88, 0.0, 0.28, 0.98, 0.08, 0.38, [240, 220, 80]);
+            drawBoxFaces(0.88, 0.0, -0.38, 0.98, 0.08, -0.28, [240, 220, 80]);
+            drawBoxFaces(-0.98, 0.0, 0.28, -0.88, 0.08, 0.38, [200, 40, 40]);
+            drawBoxFaces(-0.98, 0.0, -0.38, -0.88, 0.08, -0.28, [200, 40, 40]);
+        } else if (shape3dType === 'house') {
+            var wall = [232, 220, 195];
+            var roof = [140, 55, 45];
+            var door = [90, 55, 30];
+            var windowC = [140, 190, 230];
+            var chimney = [120, 110, 100];
+            drawBoxFaces(-0.7, -0.55, -0.55, 0.7, 0.25, 0.55, wall);
+            drawTriFaces([
+                [[-0.85, 0.25, -0.65], [0.85, 0.25, -0.65], [0, 0.85, 0]],
+                [[0.85, 0.25, -0.65], [0.85, 0.25, 0.65], [0, 0.85, 0]],
+                [[0.85, 0.25, 0.65], [-0.85, 0.25, 0.65], [0, 0.85, 0]],
+                [[-0.85, 0.25, 0.65], [-0.85, 0.25, -0.65], [0, 0.85, 0]],
+                [[-0.85, 0.25, -0.65], [0.85, 0.25, -0.65], [0.85, 0.25, 0.65]],
+                [[-0.85, 0.25, -0.65], [0.85, 0.25, 0.65], [-0.85, 0.25, 0.65]]
+            ], roof);
+            drawBoxFaces(-0.18, -0.55, 0.55, 0.18, 0.05, 0.62, door);
+            drawBoxFaces(-0.55, -0.15, 0.55, -0.25, 0.15, 0.6, windowC);
+            drawBoxFaces(0.25, -0.15, 0.55, 0.55, 0.15, 0.6, windowC);
+            drawBoxFaces(0.35, 0.35, -0.15, 0.55, 0.95, 0.15, chimney);
+        } else if (shape3dType === 'dog') {
+            var fur = [160, 110, 60];
+            var furDark = [110, 70, 35];
+            var nose = [30, 25, 25];
+            drawEllipsoid(0, 0.05, 0, 0.45, 0.28, 0.25, 10, 7, fur);
+            drawEllipsoid(0.55, 0.25, 0, 0.22, 0.2, 0.18, 8, 6, fur);
+            drawEllipsoid(0.75, 0.18, 0, 0.12, 0.1, 0.1, 6, 5, furDark);
+            drawEllipsoid(0.88, 0.15, 0, 0.06, 0.05, 0.05, 5, 4, nose);
+            drawBoxFaces(0.45, 0.35, -0.18, 0.55, 0.55, -0.05, furDark);
+            drawBoxFaces(0.45, 0.35, 0.05, 0.55, 0.55, 0.18, furDark);
+            drawBoxFaces(-0.35, -0.45, -0.22, -0.18, 0.0, -0.08, fur);
+            drawBoxFaces(-0.35, -0.45, 0.08, -0.18, 0.0, 0.22, fur);
+            drawBoxFaces(0.15, -0.45, -0.22, 0.32, 0.0, -0.08, fur);
+            drawBoxFaces(0.15, -0.45, 0.08, 0.32, 0.0, 0.22, fur);
+            drawEllipsoid(-0.65, 0.05, 0, 0.28, 0.1, 0.08, 6, 4, furDark);
+        } else if (shape3dType === 'lamp') {
+            var stand = [60, 60, 65];
+            var shade = [240, 210, 120];
+            var light = [255, 240, 180];
+            var base = [40, 40, 45];
+            drawCylinderY(0, -0.95, -0.85, 0.35, 10, base);
+            drawCylinderY(0, -0.85, 0.35, 0.06, 8, stand);
+            drawTriFaces([
+                [[0, 0.85, 0], [-0.45, 0.35, -0.45], [0.45, 0.35, -0.45]],
+                [[0, 0.85, 0], [0.45, 0.35, -0.45], [0.45, 0.35, 0.45]],
+                [[0, 0.85, 0], [0.45, 0.35, 0.45], [-0.45, 0.35, 0.45]],
+                [[0, 0.85, 0], [-0.45, 0.35, 0.45], [-0.45, 0.35, -0.45]]
+            ], shade);
+            drawEllipsoid(0, 0.4, 0, 0.18, 0.12, 0.18, 8, 6, light);
+        } else if (shape3dType === 'camera') {
+            var bodyCam = [35, 35, 40];
+            var bodyLight = [55, 55, 60];
+            var lens = [20, 25, 35];
+            var glassLens = [80, 140, 200];
+            var accentCam = [200, 50, 50];
+            drawBoxFaces(-0.55, -0.28, -0.25, 0.55, 0.28, 0.25, bodyCam);
+            drawBoxFaces(-0.35, 0.28, -0.15, 0.15, 0.42, 0.15, bodyLight);
+            drawCylinderX(0.35, 0.85, 0, 0, 0.22, 12, lens);
+            drawEllipsoid(0.85, 0, 0, 0.08, 0.18, 0.18, 8, 6, glassLens);
+            drawBoxFaces(-0.5, 0.1, 0.25, -0.35, 0.22, 0.3, accentCam);
+            drawBoxFaces(0.2, 0.15, -0.1, 0.4, 0.28, 0.1, [220, 220, 225]);
+        } else if (shape3dType === 'sun') {
+            var sunCore = [255, 200, 60];
+            var sunHot = [255, 240, 140];
+            var moon = [210, 215, 230];
+            var moonDark = [150, 155, 170];
+            drawEllipsoid(-0.25, 0.15, 0, 0.55, 0.55, 0.55, 12, 9, sunCore);
+            drawEllipsoid(-0.25, 0.15, 0, 0.35, 0.35, 0.35, 10, 7, sunHot);
+            // Rayons
+            drawBoxFaces(-0.25, 0.75, -0.05, -0.15, 1.15, 0.05, sunCore);
+            drawBoxFaces(-0.25, -0.85, -0.05, -0.15, -0.45, 0.05, sunCore);
+            drawBoxFaces(-0.95, 0.1, -0.05, -0.55, 0.2, 0.05, sunCore);
+            drawBoxFaces(0.15, 0.1, -0.05, 0.55, 0.2, 0.05, sunCore);
+            drawBoxFaces(0.15, 0.55, -0.04, 0.45, 0.85, 0.04, sunCore);
+            drawBoxFaces(-0.85, 0.55, -0.04, -0.55, 0.85, 0.04, sunCore);
+            // Lune
+            drawEllipsoid(0.7, -0.35, 0.15, 0.28, 0.28, 0.28, 10, 8, moon);
+            drawEllipsoid(0.82, -0.28, 0.22, 0.18, 0.18, 0.18, 8, 6, moonDark);
+        } else if (shape3dType === 'cloud') {
+            var cloud = [245, 248, 255];
+            var cloudSoft = [220, 228, 240];
+            drawEllipsoid(0, 0, 0, 0.55, 0.32, 0.35, 10, 7, cloud);
+            drawEllipsoid(-0.45, -0.05, 0.1, 0.4, 0.28, 0.3, 8, 6, cloudSoft);
+            drawEllipsoid(0.45, -0.08, -0.05, 0.42, 0.26, 0.32, 8, 6, cloud);
+            drawEllipsoid(-0.1, 0.25, 0, 0.35, 0.25, 0.28, 8, 6, cloudSoft);
+            drawEllipsoid(0.25, 0.18, 0.15, 0.3, 0.22, 0.25, 8, 6, cloud);
+        } else if (shape3dType === 'deadtree') {
+            var wood = [90, 70, 45];
+            var woodDark = [60, 45, 28];
+            var stone = [120, 118, 110];
+            var stoneDark = [85, 82, 75];
+            drawCylinderY(0, -0.7, 0.85, 0.12, 8, wood);
+            drawBoxFaces(0.05, 0.35, -0.05, 0.65, 0.5, 0.05, woodDark);
+            drawBoxFaces(-0.55, 0.5, -0.05, -0.05, 0.65, 0.05, wood);
+            drawBoxFaces(-0.05, 0.7, -0.05, 0.4, 0.82, 0.05, woodDark);
+            drawBoxFaces(0.35, 0.55, -0.2, 0.5, 0.7, -0.05, wood);
+            // Rocher au pied
+            drawEllipsoid(0.45, -0.85, 0.2, 0.35, 0.25, 0.3, 8, 6, stone);
+            drawEllipsoid(0.65, -0.9, 0.05, 0.22, 0.18, 0.2, 7, 5, stoneDark);
+            drawEllipsoid(-0.35, -0.92, -0.15, 0.28, 0.18, 0.22, 7, 5, stone);
+        } else if (shape3dType === 'bridge') {
+            var deck = [110, 95, 75];
+            var pillar = [90, 90, 95];
+            var rail = [70, 70, 75];
+            var sign = [220, 60, 50];
+            var signPost = [80, 80, 85];
+            drawBoxFaces(-1.1, -0.15, -0.25, 1.1, 0.05, 0.25, deck);
+            drawBoxFaces(-0.9, -0.7, -0.2, -0.7, -0.15, 0.2, pillar);
+            drawBoxFaces(0.7, -0.7, -0.2, 0.9, -0.15, 0.2, pillar);
+            drawBoxFaces(-1.05, 0.05, 0.2, 1.05, 0.22, 0.28, rail);
+            drawBoxFaces(-1.05, 0.05, -0.28, 1.05, 0.22, -0.2, rail);
+            // Panneau
+            drawCylinderY(1.15, -0.7, 0.55, 0.05, 6, signPost);
+            drawBoxFaces(1.0, 0.35, -0.02, 1.45, 0.7, 0.08, sign);
+            drawBoxFaces(1.05, 0.42, 0.08, 1.4, 0.62, 0.1, [240, 240, 240]);
+        } else if (shape3dType === 'chair') {
+            var woodC = [140, 95, 55];
+            var woodCDark = [100, 65, 35];
+            var cushion = [55, 100, 160];
+            var tableTop = [160, 115, 70];
+            // Fauteuil
+            drawBoxFaces(-0.85, -0.15, -0.35, -0.15, 0.05, 0.35, woodC);
+            drawBoxFaces(-0.85, 0.05, -0.35, -0.15, 0.2, 0.35, cushion);
+            drawBoxFaces(-0.9, 0.05, -0.4, -0.75, 0.7, 0.4, woodCDark);
+            drawBoxFaces(-0.85, -0.55, -0.32, -0.72, -0.15, -0.2, woodC);
+            drawBoxFaces(-0.85, -0.55, 0.2, -0.72, -0.15, 0.32, woodC);
+            drawBoxFaces(-0.28, -0.55, -0.32, -0.15, -0.15, -0.2, woodC);
+            drawBoxFaces(-0.28, -0.55, 0.2, -0.15, -0.15, 0.32, woodC);
+            // Table
+            drawBoxFaces(0.15, 0.15, -0.4, 0.95, 0.25, 0.4, tableTop);
+            drawBoxFaces(0.25, -0.55, -0.3, 0.35, 0.15, -0.2, woodCDark);
+            drawBoxFaces(0.25, -0.55, 0.2, 0.35, 0.15, 0.3, woodCDark);
+            drawBoxFaces(0.75, -0.55, -0.3, 0.85, 0.15, -0.2, woodCDark);
+            drawBoxFaces(0.75, -0.55, 0.2, 0.85, 0.15, 0.3, woodCDark);
         }
         c.restore();
     }
@@ -806,8 +961,12 @@ if (typeof window.currentMedia === 'undefined') {
             }
             var cw = currentCanvas.width || imageElement.offsetWidth;
             var ch = currentCanvas.height || imageElement.offsetHeight;
+            var realisticSelect = {
+                airplane: 1, tree: 1, human: 1, car: 1, house: 1, dog: 1, lamp: 1,
+                camera: 1, sun: 1, cloud: 1, deadtree: 1, bridge: 1, chair: 1
+            };
             var size = (shape3dType === 'hexagon3d') ? 70
-                : (shape3dType === 'airplane' || shape3dType === 'tree' || shape3dType === 'human') ? 130
+                : realisticSelect[shape3dType] ? 130
                 : 80;
             var nx = (cw / 2) - size / 2;
             var ny = (ch / 2) - size / 2;

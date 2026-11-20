@@ -14,5 +14,9 @@
   "ricardo": {
     "email": "ricardo.mbesob@ynov.com",
     "password": "scrypt:32768:8:1$wv7OOlL4ea0Aifdc$2c4e740cca225cbdc8fe5d0df14505cacdc6d31c7354a4f29382deda292f953864a078a075f856cbb5299e08a7995cf53098877d38b8ad8911eb684fb9b0205e"
+  },
+  "sob": {
+    "email": "ricardombe604@gmail.com",
+    "password": "scrypt:32768:8:1$UXdxpZ7UXiGFEubA$6a22215cbb3fe0a367e0a34c10319e4b60e493826bcc35da1882b8425daa31a8084337c42f198ab03445f9aef56feaa5c7a644f1d561366453731f0f068cf80f"
   }
 }
