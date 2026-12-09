@@ -412,8 +412,8 @@ if (typeof window.currentMedia === 'undefined') {
             elephant: 1, lion: 1, bird: 1
         };
         var isTransparent3d = !!realisticTypes[shape3dType];
-        var shapeAlpha = isTransparent3d ? 0.42 : 1;
-        var strokeAlpha = isTransparent3d ? 0.3 : 0.55;
+        var shapeAlpha = isTransparent3d ? 0.25 : 1;
+        var strokeAlpha = isTransparent3d ? 0.20 : 0.55;
         var scale = (shape3dType === 'hexagon3d') ? (Math.min(w, h) / 4)
             : realisticTypes[shape3dType] ? (Math.min(w, h) / 2.2)
             : (Math.min(w, h) / 2.5);
