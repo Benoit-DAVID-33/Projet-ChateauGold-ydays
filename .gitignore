@@ -24,6 +24,7 @@ responses/
 # Environnement Python
 env/
 venv/
+.venv/
 __pycache__/
 *.pyc
 *.pyo
@@ -44,3 +45,9 @@ Thumbs.db
 *.sublime-workspace
 
 .env
+
+# Tests
+.pytest_cache/
+.coverage
+htmlcov/
+test-results/
