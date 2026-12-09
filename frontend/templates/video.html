@@ -73,6 +73,14 @@
             <button class="shape-btn" onclick="if(typeof window.selectShape === 'function') { window.selectShape('triangle-inverted'); } return false;" title="Triangle inversé"><div class="shape-preview triangle-inverted-preview"></div><span style="color: #FFD700;">Triangle inversé</span></button>
             <button class="shape-btn" onclick="if(typeof window.selectShape === 'function') { window.selectShape('diamond'); } return false;" title="Losange"><div class="shape-preview diamond-preview"></div><span style="color: #FFD700;">Losange</span></button>
             <button class="shape-btn" onclick="if(typeof window.selectShape === 'function') { window.selectShape('hexagon'); } return false;" title="Hexagone"><div class="shape-preview hexagon-preview"></div><span style="color: #FFD700;">Hexagone</span></button>
+            <button class="shape-btn" onclick="if(typeof window.selectShape === 'function') { window.selectShape('car'); } return false;" title="Voiture"><div class="shape-preview" data-icon-preview="car"></div><span style="color: #FFD700;">Voiture</span></button>
+            <button class="shape-btn" onclick="if(typeof window.selectShape === 'function') { window.selectShape('plane'); } return false;" title="Avion"><div class="shape-preview" data-icon-preview="plane"></div><span style="color: #FFD700;">Avion</span></button>
+            <button class="shape-btn" onclick="if(typeof window.selectShape === 'function') { window.selectShape('building'); } return false;" title="Bâtiment"><div class="shape-preview" data-icon-preview="building"></div><span style="color: #FFD700;">Bâtiment</span></button>
+            <button class="shape-btn" onclick="if(typeof window.selectShape === 'function') { window.selectShape('house'); } return false;" title="Maison"><div class="shape-preview" data-icon-preview="house"></div><span style="color: #FFD700;">Maison</span></button>
+            <button class="shape-btn" onclick="if(typeof window.selectShape === 'function') { window.selectShape('tree'); } return false;" title="Arbre"><div class="shape-preview" data-icon-preview="tree"></div><span style="color: #FFD700;">Arbre</span></button>
+            <button class="shape-btn" onclick="if(typeof window.selectShape === 'function') { window.selectShape('person'); } return false;" title="Personne"><div class="shape-preview" data-icon-preview="person"></div><span style="color: #FFD700;">Personne</span></button>
+            <button class="shape-btn" onclick="if(typeof window.selectShape === 'function') { window.selectShape('boat'); } return false;" title="Bateau"><div class="shape-preview" data-icon-preview="boat"></div><span style="color: #FFD700;">Bateau</span></button>
+            <button class="shape-btn" onclick="if(typeof window.selectShape === 'function') { window.selectShape('star'); } return false;" title="Étoile"><div class="shape-preview" data-icon-preview="star"></div><span style="color: #FFD700;">Étoile</span></button>
         </div>
     </div>
     
@@ -756,5 +764,6 @@ window.addedElements.push = function(...args) {
 console.log('✅ Prompt Manager chargé avec succès sur la page vidéo');
 </script>
 
+<script src="{{ url_for('static', filename='js/icon-shapes.js') }}"></script>
 <script src="{{ url_for('static', filename='js/media-editor.js') }}"></script>
 {% endblock %}

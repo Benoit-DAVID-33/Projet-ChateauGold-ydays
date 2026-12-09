@@ -690,9 +690,11 @@ if (typeof window.currentMedia === 'undefined') {
                 break;
                 
             default:
-                console.warn('Type de forme non reconnu:', shapeType);
-                currentCtx.restore();
-                return null;
+                if (!window.drawIconShape(currentCtx, shapeType, x, y, width, height)) {
+                    console.warn('Type de forme non reconnu:', shapeType);
+                    currentCtx.restore();
+                    return null;
+                }
         }
         
             // Restaurer l'état du contexte
@@ -1539,6 +1541,8 @@ function drawElementToExportCtx(element, ctx, scaleX, scaleY) {
                 ctx.fill();
                 ctx.stroke();
                 break;
+            default:
+                window.drawIconShape(ctx, shapeType, scaledX, scaledY, scaledWidth, scaledHeight);
         }
         ctx.restore();
     } else if (element.type === 'shape3d') {

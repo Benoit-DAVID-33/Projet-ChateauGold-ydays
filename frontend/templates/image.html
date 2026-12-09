@@ -507,9 +507,11 @@
                 break;
                 
             default:
-                console.warn('Type de forme non reconnu:', shapeType);
-                currentCtx.restore();
-                return null;
+                if (!window.drawIconShape(currentCtx, shapeType, x, y, width, height)) {
+                    console.warn('Type de forme non reconnu:', shapeType);
+                    currentCtx.restore();
+                    return null;
+                }
         }
         
             // Restaurer l'état du contexte
@@ -761,6 +763,38 @@
             <button class="shape-btn" onclick="if(typeof window.selectShape === 'function') { window.selectShape('hexagon'); } else { alert('selectShape non trouvé'); } return false;" title="Hexagone">
                 <div class="shape-preview hexagon-preview"></div>
                 <span>Hexagone</span>
+            </button>
+            <button class="shape-btn" onclick="if(typeof window.selectShape === 'function') { window.selectShape('car'); } else { alert('selectShape non trouvé'); } return false;" title="Voiture">
+                <div class="shape-preview" data-icon-preview="car"></div>
+                <span>Voiture</span>
+            </button>
+            <button class="shape-btn" onclick="if(typeof window.selectShape === 'function') { window.selectShape('plane'); } else { alert('selectShape non trouvé'); } return false;" title="Avion">
+                <div class="shape-preview" data-icon-preview="plane"></div>
+                <span>Avion</span>
+            </button>
+            <button class="shape-btn" onclick="if(typeof window.selectShape === 'function') { window.selectShape('building'); } else { alert('selectShape non trouvé'); } return false;" title="Bâtiment">
+                <div class="shape-preview" data-icon-preview="building"></div>
+                <span>Bâtiment</span>
+            </button>
+            <button class="shape-btn" onclick="if(typeof window.selectShape === 'function') { window.selectShape('house'); } else { alert('selectShape non trouvé'); } return false;" title="Maison">
+                <div class="shape-preview" data-icon-preview="house"></div>
+                <span>Maison</span>
+            </button>
+            <button class="shape-btn" onclick="if(typeof window.selectShape === 'function') { window.selectShape('tree'); } else { alert('selectShape non trouvé'); } return false;" title="Arbre">
+                <div class="shape-preview" data-icon-preview="tree"></div>
+                <span>Arbre</span>
+            </button>
+            <button class="shape-btn" onclick="if(typeof window.selectShape === 'function') { window.selectShape('person'); } else { alert('selectShape non trouvé'); } return false;" title="Personne">
+                <div class="shape-preview" data-icon-preview="person"></div>
+                <span>Personne</span>
+            </button>
+            <button class="shape-btn" onclick="if(typeof window.selectShape === 'function') { window.selectShape('boat'); } else { alert('selectShape non trouvé'); } return false;" title="Bateau">
+                <div class="shape-preview" data-icon-preview="boat"></div>
+                <span>Bateau</span>
+            </button>
+            <button class="shape-btn" onclick="if(typeof window.selectShape === 'function') { window.selectShape('star'); } else { alert('selectShape non trouvé'); } return false;" title="Étoile">
+                <div class="shape-preview" data-icon-preview="star"></div>
+                <span>Étoile</span>
             </button>
         </div>
     </div>
@@ -1589,6 +1623,8 @@ window.exportImageToBlob = function() {
                             exportCtx.fill();
                             exportCtx.stroke();
                             break;
+                        default:
+                            window.drawIconShape(exportCtx, shapeType, scaledX, scaledY, scaledWidth, scaledHeight);
                     }
                     exportCtx.restore();
                 } else if (element.type === 'text') {
@@ -3443,5 +3479,6 @@ window.selectShape = function(shapeType) {
 
 console.log('✅ Prompt Manager chargé avec succès');
 </script>
+<script src="{{ url_for('static', filename='js/icon-shapes.js') }}"></script>
 <script src="{{ url_for('static', filename='js/media-editor.js') }}"></script>
 {% endblock %}

@@ -54,10 +54,12 @@ class PromptGenerator {
                 const position = this.getPositionZone(posXPercent, posYPercent);
                 const sizeCategory = this.getSizeCategory(sizeXPercent, sizeYPercent);
 
+                const knownShape = window.ICON_SHAPES?.[shape.shapeType];
                 const description =
                     `  ${idx + 1}. **${shape.shapeType}** (${shape.id})\n` +
                     `     Position: ${position} (${posXPercent}%, ${posYPercent}%)\n` +
                     `     Taille: ${sizeCategory} (${sizeXPercent}% × ${sizeYPercent}%)\n` +
+                    (knownShape ? `     Représente: ${knownShape.description}\n` : '') +
                     `     Dimensions en pixels: ${Math.round(shape.width)}×${Math.round(shape.height)}px\n` +
                     (shape.motionTracking ? `     Motion Tracking: ACTIVÉ (suit les mouvements de la vidéo)\n` : '');
 
@@ -256,15 +258,19 @@ SPATIAL LAYOUT & ELEMENTS TO ENHANCE
 
         // 2D Shapes
         if (shapes.length > 0) {
-            prompt += `\n\n2D GEOMETRIC SHAPES (${shapes.length}):`;
+            prompt += `\n\n2D SHAPES (${shapes.length}) — geometric shapes or recognizable icons:`;
             shapes.forEach((shape, idx) => {
                 const posX = ((shape.x / mediaWidth) * 100).toFixed(1);
                 const posY = ((shape.y / mediaHeight) * 100).toFixed(1);
                 const sizeW = ((shape.width / mediaWidth) * 100).toFixed(1);
                 const sizeH = ((shape.height / mediaHeight) * 100).toFixed(1);
                 const position = this.getPositionZone(posX, posY);
+                const knownShape = window.ICON_SHAPES?.[shape.shapeType];
+                const shapeLabel = knownShape
+                    ? `${knownShape.label.toUpperCase()} (${shape.shapeType.toUpperCase()}) — ${knownShape.description}`
+                    : (shape.shapeType?.toUpperCase() || 'SHAPE');
                 
-                prompt += `\n${idx + 1}. ${shape.shapeType?.toUpperCase() || 'SHAPE'}:
+                prompt += `\n${idx + 1}. ${shapeLabel}:
    - Location: ${position} (${posX}%, ${posY}%)
    - Size: ${sizeW}% × ${sizeH}% of frame
    - Color: ${shape.color || 'Default'}
