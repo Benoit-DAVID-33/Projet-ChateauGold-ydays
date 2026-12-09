@@ -1,4 +1,7 @@
-"""Authentification : connexion, inscription, deconnexion."""
+"""Formulaires HTML de connexion, d'inscription et de deconnexion (pages Jinja).
+
+La version JSON pour un front separe est dans ``auth_api.py`` (``/api/auth``).
+"""
 
 from fastapi import APIRouter, Request
 from fastapi.responses import RedirectResponse
@@ -7,7 +10,7 @@ from server.accounts import users
 from server.core.forms import form_str
 from server.core.templating import flash, render
 
-router = APIRouter(tags=["auth"])
+router = APIRouter(tags=["auth"], include_in_schema=False)
 
 
 def _safe_next(next_page: str | None) -> str:

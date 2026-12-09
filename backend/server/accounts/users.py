@@ -70,3 +70,8 @@ def get_email(username: str) -> str:
     """Retourne l'email d'un utilisateur, chaine vide si inconnu."""
     record = _get_record(username)
     return record.email if record else ""
+
+
+def user_exists(username: str) -> bool:
+    """Le compte existe-t-il encore ? (sert a refuser le jeton d'un compte supprime)."""
+    return bool(username) and _get_record(username) is not None

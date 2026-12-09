@@ -268,6 +268,10 @@ Les routes sont réparties dans `backend/server/routers/` (`pages`, `auth`, `med
 
 **Documentation interactive** : `GET /api/docs` (OpenAPI).
 
+**Front séparé (Angular, appli mobile)** : connexion par jeton (`POST /api/auth/login`),
+CORS réglable, erreurs JSON uniformes, contrat exporté dans `backend/docs/openapi.json`,
+service optionnel d'un front compilé (`FRONTEND_DIST_DIR`). Guide : `backend/docs/integration_front.md`.
+
 Voir la section **Kling AI** pour les routes `/kling/*` (toutes protégées par authentification).
 
 ## Formats supportés

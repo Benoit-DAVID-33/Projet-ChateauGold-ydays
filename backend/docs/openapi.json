@@ -1,0 +1,2635 @@
+{
+  "components": {
+    "schemas": {
+      "AuthResponse": {
+        "description": "Reponse de connexion / inscription : jeton a renvoyer dans ``Authorization``.",
+        "properties": {
+          "access_token": {
+            "title": "Access Token",
+            "type": "string"
+          },
+          "expires_in": {
+            "description": "Duree de validite du jeton, en secondes",
+            "title": "Expires In",
+            "type": "integer"
+          },
+          "token_type": {
+            "const": "bearer",
+            "default": "bearer",
+            "title": "Token Type",
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserProfile"
+          }
+        },
+        "required": [
+          "access_token",
+          "expires_in",
+          "user"
+        ],
+        "title": "AuthResponse",
+        "type": "object"
+      },
+      "Body_convert_webm_to_mp4": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_convert_webm_to_mp4",
+        "type": "object"
+      },
+      "Body_upload_image": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_image",
+        "type": "object"
+      },
+      "Body_upload_video": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_video",
+        "type": "object"
+      },
+      "ChatTurn": {
+        "description": "Un message de la conversation avec l'assistant de prompt.",
+        "properties": {
+          "content": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Content",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "ChatTurn",
+        "type": "object"
+      },
+      "EmojiPlanRequest": {
+        "description": "Corps de /api/emoji/plan (studio emoji).",
+        "properties": {
+          "emojis": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Emojis",
+            "type": "array"
+          },
+          "height": {
+            "default": 540,
+            "maximum": 8192.0,
+            "minimum": 1.0,
+            "title": "Height",
+            "type": "integer"
+          },
+          "opacity": {
+            "default": 100,
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Opacity",
+            "type": "integer"
+          },
+          "placement": {
+            "default": "random",
+            "enum": [
+              "random",
+              "center"
+            ],
+            "title": "Placement",
+            "type": "string"
+          },
+          "prompt": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Prompt",
+            "type": "string"
+          },
+          "quantity": {
+            "default": 1,
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "rotation": {
+            "default": 0,
+            "maximum": 360.0,
+            "minimum": -360.0,
+            "title": "Rotation",
+            "type": "integer"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          },
+          "size": {
+            "default": 112,
+            "maximum": 1200.0,
+            "minimum": 8.0,
+            "title": "Size",
+            "type": "integer"
+          },
+          "width": {
+            "default": 960,
+            "maximum": 8192.0,
+            "minimum": 1.0,
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "title": "EmojiPlanRequest",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "description": "Etat du service (sonde de disponibilite).",
+        "properties": {
+          "status": {
+            "const": "ok",
+            "default": "ok",
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "KlingImageRequest": {
+        "description": "Corps de /kling/generate-image.",
+        "properties": {
+          "aspect_ratio": {
+            "default": "16:9",
+            "maxLength": 10,
+            "title": "Aspect Ratio",
+            "type": "string"
+          },
+          "n": {
+            "default": 1,
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "N",
+            "type": "integer"
+          },
+          "negative_prompt": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Negative Prompt",
+            "type": "string"
+          },
+          "prompt": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Prompt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "title": "KlingImageRequest",
+        "type": "object"
+      },
+      "KlingImageToVideoRequest": {
+        "description": "Corps de /kling/image-to-video.",
+        "properties": {
+          "duration": {
+            "default": "5",
+            "maxLength": 5,
+            "title": "Duration",
+            "type": "string"
+          },
+          "image_url": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Image Url",
+            "type": "string"
+          },
+          "mode": {
+            "default": "std",
+            "maxLength": 10,
+            "title": "Mode",
+            "type": "string"
+          },
+          "prompt": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Prompt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "image_url"
+        ],
+        "title": "KlingImageToVideoRequest",
+        "type": "object"
+      },
+      "KlingVideoRequest": {
+        "description": "Corps de /kling/generate-video.",
+        "properties": {
+          "aspect_ratio": {
+            "default": "16:9",
+            "maxLength": 10,
+            "title": "Aspect Ratio",
+            "type": "string"
+          },
+          "duration": {
+            "default": "5",
+            "maxLength": 5,
+            "title": "Duration",
+            "type": "string"
+          },
+          "mode": {
+            "default": "std",
+            "maxLength": 10,
+            "title": "Mode",
+            "type": "string"
+          },
+          "prompt": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Prompt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "title": "KlingVideoRequest",
+        "type": "object"
+      },
+      "LLMGenerateRequest": {
+        "description": "Corps de /api/llm/generate (proxy multi-fournisseurs).",
+        "properties": {
+          "capability": {
+            "default": "text",
+            "enum": [
+              "text",
+              "image",
+              "video"
+            ],
+            "title": "Capability",
+            "type": "string"
+          },
+          "options": {
+            "additionalProperties": true,
+            "title": "Options",
+            "type": "object"
+          },
+          "prompt": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Prompt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "title": "LLMGenerateRequest",
+        "type": "object"
+      },
+      "LoginRequest": {
+        "description": "Corps de POST /api/auth/login.",
+        "properties": {
+          "password": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          },
+          "username": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "LoginRequest",
+        "type": "object"
+      },
+      "MediaFile": {
+        "description": "Fichier media stocke sur le serveur.",
+        "properties": {
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "size_mb": {
+            "title": "Size Mb",
+            "type": "number"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "filename",
+          "url",
+          "size_mb"
+        ],
+        "title": "MediaFile",
+        "type": "object"
+      },
+      "MediaList": {
+        "description": "Liste de medias, du plus recent au plus ancien.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MediaFile"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "MediaList",
+        "type": "object"
+      },
+      "OmniVideoRequest": {
+        "description": "Corps de /kling/omni-video.",
+        "properties": {
+          "aspect_ratio": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aspect Ratio"
+          },
+          "auto_prompt": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auto Prompt"
+          },
+          "duration": {
+            "default": "5",
+            "maxLength": 5,
+            "title": "Duration",
+            "type": "string"
+          },
+          "filename": {
+            "default": "",
+            "maxLength": 512,
+            "title": "Filename",
+            "type": "string"
+          },
+          "mode": {
+            "default": "pro",
+            "maxLength": 10,
+            "title": "Mode",
+            "type": "string"
+          },
+          "prompt": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Prompt",
+            "type": "string"
+          },
+          "refer_type": {
+            "default": "base",
+            "maxLength": 20,
+            "title": "Refer Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "title": "OmniVideoRequest",
+        "type": "object"
+      },
+      "PromptChatRequest": {
+        "description": "Corps de /api/prompt/chat.",
+        "properties": {
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/ChatTurn"
+            },
+            "maxItems": 40,
+            "minItems": 1,
+            "title": "Messages",
+            "type": "array"
+          },
+          "model": {
+            "default": "kling",
+            "enum": [
+              "kling",
+              "runway",
+              "luma",
+              "decart",
+              "seedance",
+              "xai",
+              "wan",
+              "generic"
+            ],
+            "title": "Model",
+            "type": "string"
+          },
+          "use_llm": {
+            "default": true,
+            "title": "Use Llm",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "messages"
+        ],
+        "title": "PromptChatRequest",
+        "type": "object"
+      },
+      "PromptEnhanceRequest": {
+        "description": "Corps de /api/prompt/enhance (prompt engineering video-to-video).",
+        "properties": {
+          "model": {
+            "default": "kling",
+            "enum": [
+              "kling",
+              "runway",
+              "luma",
+              "decart",
+              "seedance",
+              "xai",
+              "wan",
+              "generic"
+            ],
+            "title": "Model",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "use_llm": {
+            "default": false,
+            "title": "Use Llm",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "PromptEnhanceRequest",
+        "type": "object"
+      },
+      "QueryPayload": {
+        "description": "Corps de /send-query-to-api.",
+        "properties": {
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "query": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "title": "QueryPayload",
+        "type": "object"
+      },
+      "RegisterRequest": {
+        "description": "Corps de POST /api/auth/register.",
+        "properties": {
+          "email": {
+            "maxLength": 254,
+            "minLength": 3,
+            "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 200,
+            "minLength": 8,
+            "title": "Password",
+            "type": "string"
+          },
+          "username": {
+            "maxLength": 40,
+            "minLength": 3,
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "email",
+          "password"
+        ],
+        "title": "RegisterRequest",
+        "type": "object"
+      },
+      "SetPlanBody": {
+        "description": "Corps de /api/admin/users/{username}/plan.",
+        "properties": {
+          "plan": {
+            "enum": [
+              "free",
+              "studio"
+            ],
+            "title": "Plan",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan"
+        ],
+        "title": "SetPlanBody",
+        "type": "object"
+      },
+      "TimelineEdit": {
+        "description": "Une modification placee sur la timeline (moment explicite optionnel).",
+        "properties": {
+          "end": {
+            "anyOf": [
+              {
+                "maximum": 36000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "instruction": {
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Instruction",
+            "type": "string"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "maximum": 36000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          }
+        },
+        "required": [
+          "instruction"
+        ],
+        "title": "TimelineEdit",
+        "type": "object"
+      },
+      "TriageRequest": {
+        "description": "Corps de /api/prompt/triage.",
+        "properties": {
+          "text": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "TriageRequest",
+        "type": "object"
+      },
+      "UpgradeRequestBody": {
+        "description": "Corps de /api/plans/upgrade-request.",
+        "properties": {
+          "message": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Message",
+            "type": "string"
+          },
+          "plan": {
+            "const": "studio",
+            "default": "studio",
+            "title": "Plan",
+            "type": "string"
+          }
+        },
+        "title": "UpgradeRequestBody",
+        "type": "object"
+      },
+      "UserProfile": {
+        "description": "Utilisateur connecte, tel que le front l'affiche.",
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "is_admin": {
+            "title": "Is Admin",
+            "type": "boolean"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "email",
+          "is_admin"
+        ],
+        "title": "UserProfile",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "VideoEditRequest": {
+        "description": "Corps de /api/video-edits (aperçu ou lancement d'un montage).",
+        "properties": {
+          "edits": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineEdit"
+            },
+            "maxItems": 20,
+            "title": "Edits",
+            "type": "array"
+          },
+          "filename": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Filename",
+            "type": "string"
+          },
+          "instructions": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Instructions",
+            "type": "string"
+          },
+          "model": {
+            "default": "auto",
+            "maxLength": 40,
+            "title": "Model",
+            "type": "string"
+          },
+          "quality": {
+            "default": "standard",
+            "enum": [
+              "draft",
+              "standard",
+              "pro",
+              "4k"
+            ],
+            "title": "Quality",
+            "type": "string"
+          },
+          "use_llm": {
+            "default": false,
+            "title": "Use Llm",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "filename"
+        ],
+        "title": "VideoEditRequest",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "\nAPI de GOLD FX : edition video par IA au moment pres.\n\n**Connexion** : `POST /api/auth/login` renvoie un `access_token` a envoyer ensuite\ndans l'en-tete `Authorization: Bearer <access_token>` (ou session cookie si le front\nest servi par ce serveur).\n\n**Erreurs** : toujours du JSON `{\"error\": ..., \"message\": ..., \"detail\": ...}` ;\n`message` est une phrase lisible, prete a afficher.\n",
+    "title": "GOLD FX",
+    "version": "4.1"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/admin/jobs": {
+      "get": {
+        "description": "Tous les travaux de montage (supervision).",
+        "operationId": "admin_all_jobs",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Admin All Jobs",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/overview": {
+      "get": {
+        "description": "Etat complet du backend, en une requete (sans aucune donnee sensible).",
+        "operationId": "admin_overview",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Admin Overview",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/upgrade-requests": {
+      "get": {
+        "description": "Demandes de passage a l'offre Studio en attente.",
+        "operationId": "upgrade_requests",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Upgrade Requests",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/users/{username}/plan": {
+      "post": {
+        "description": "Attribue une offre a un utilisateur et clot ses demandes en attente.",
+        "operationId": "set_user_plan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "username",
+            "required": true,
+            "schema": {
+              "title": "Username",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPlanBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set User Plan",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "description": "Verifie les identifiants et renvoie un jeton d'acces.",
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Login",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "description": "Ferme la session cookie. Un jeton n'est pas stocke : le front l'efface simplement.",
+        "operationId": "logout",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Logout",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "description": "Profil de l'utilisateur connecte (401 si le jeton est absent ou expire).",
+        "operationId": "me",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProfile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Me",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "description": "Cree le compte puis connecte l'utilisateur (pas de seconde etape de connexion).",
+        "operationId": "register",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Register",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/convert-webm-to-mp4": {
+      "post": {
+        "description": "Convertit un enregistrement WebM annote en MP4 (via FFmpeg) et le renvoie.",
+        "operationId": "convert_webm_to_mp4",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_convert_webm_to_mp4"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Convert Webm To Mp4",
+        "tags": [
+          "media"
+        ]
+      }
+    },
+    "/api/emoji/dataset": {
+      "get": {
+        "description": "Retourne une page du jeu d'emojis (metadonnees, sans le champ skins).",
+        "operationId": "emoji_dataset",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Emoji Dataset",
+        "tags": [
+          "emoji"
+        ]
+      }
+    },
+    "/api/emoji/plan": {
+      "post": {
+        "description": "Analyse une composition et renvoie le plan de calques (positions incluses).",
+        "operationId": "emoji_plan",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmojiPlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Emoji Plan",
+        "tags": [
+          "emoji"
+        ]
+      }
+    },
+    "/api/emoji/search": {
+      "get": {
+        "description": "Recherche des emojis par libelle ou tag (francais et anglais).",
+        "operationId": "search_emojis",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 100,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 72,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Search Emojis",
+        "tags": [
+          "emoji"
+        ]
+      }
+    },
+    "/api/health": {
+      "get": {
+        "description": "Repond tant que le serveur fonctionne (sans authentification ni acces disque).",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "system"
+        ]
+      }
+    },
+    "/api/images": {
+      "get": {
+        "description": "Images disponibles, de la plus recente a la plus ancienne.",
+        "operationId": "list_images",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Images",
+        "tags": [
+          "media"
+        ]
+      },
+      "post": {
+        "description": "Importe une image (multipart, champ ``file``) ; un nom deja pris est suffixe.",
+        "operationId": "upload_image",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_image"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaFile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upload Image",
+        "tags": [
+          "media"
+        ]
+      }
+    },
+    "/api/images/{filename}": {
+      "delete": {
+        "description": "Supprime une image.",
+        "operationId": "delete_image",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "filename",
+            "required": true,
+            "schema": {
+              "title": "Filename",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Image",
+        "tags": [
+          "media"
+        ]
+      }
+    },
+    "/api/llm/generate": {
+      "post": {
+        "description": "Route une demande de generation vers le fournisseur le plus adapte.",
+        "operationId": "llm_generate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LLMGenerateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Llm Generate",
+        "tags": [
+          "llm"
+        ]
+      }
+    },
+    "/api/llm/providers": {
+      "get": {
+        "description": "Liste les fournisseurs disponibles, leur etat et leur quota restant.",
+        "operationId": "list_providers",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Providers",
+        "tags": [
+          "llm"
+        ]
+      }
+    },
+    "/api/llm/status/{task_id}": {
+      "get": {
+        "description": "Retourne l'etat d'une tache (chez le fournisseur qui l'a creee).",
+        "operationId": "llm_task_status",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Llm Task Status",
+        "tags": [
+          "llm"
+        ]
+      }
+    },
+    "/api/plans": {
+      "get": {
+        "description": "Offres disponibles (public : affiche sur la page tarifs).",
+        "operationId": "list_plans",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Plans",
+        "tags": [
+          "plans"
+        ]
+      }
+    },
+    "/api/plans/me": {
+      "get": {
+        "description": "Offre et consommation du jour de l'utilisateur connecte.",
+        "operationId": "my_plan",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "My Plan",
+        "tags": [
+          "plans"
+        ]
+      }
+    },
+    "/api/plans/upgrade-request": {
+      "post": {
+        "description": "Enregistre une demande de passage a l'offre Studio.",
+        "operationId": "upgrade_request",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpgradeRequestBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upgrade Request",
+        "tags": [
+          "plans"
+        ]
+      }
+    },
+    "/api/prompt/chat": {
+      "post": {
+        "description": "Assistant de prompt : repond et propose des modifications datees.",
+        "operationId": "chat_reply",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PromptChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Chat Reply",
+        "tags": [
+          "prompt"
+        ]
+      }
+    },
+    "/api/prompt/enhance": {
+      "post": {
+        "description": "Ameliore un prompt utilisateur pour un modele video-to-video.",
+        "operationId": "enhance_prompt",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PromptEnhanceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Enhance Prompt",
+        "tags": [
+          "prompt"
+        ]
+      }
+    },
+    "/api/prompt/models": {
+      "get": {
+        "description": "Modeles cibles supportes par le convertisseur de prompts (cle, libelle, conseils).",
+        "operationId": "list_prompt_models",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Prompt Models",
+        "tags": [
+          "prompt"
+        ]
+      }
+    },
+    "/api/prompt/triage": {
+      "post": {
+        "description": "Tri de la demande avant tout prompt engineering (sans LLM, sans reseau).",
+        "operationId": "triage_request",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TriageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Triage Request",
+        "tags": [
+          "prompt"
+        ]
+      }
+    },
+    "/api/video-edits": {
+      "get": {
+        "description": "Travaux de l'utilisateur.",
+        "operationId": "list_edit_jobs",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Edit Jobs",
+        "tags": [
+          "video-edits"
+        ]
+      },
+      "post": {
+        "description": "Lance le montage (le quota du jour est reserve).",
+        "operationId": "create_edit_job",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoEditRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Edit Job",
+        "tags": [
+          "video-edits"
+        ]
+      }
+    },
+    "/api/video-edits/files/{job_id}/{token}/{name}": {
+      "get": {
+        "description": "Fichier intermediaire lu par un fournisseur (jeton obligatoire, sans session).",
+        "operationId": "job_file",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Job File",
+        "tags": [
+          "video-edits"
+        ]
+      }
+    },
+    "/api/video-edits/models": {
+      "get": {
+        "description": "Catalogue technique complet (administrateurs), avec la disponibilite reelle.",
+        "operationId": "list_video_models",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Video Models",
+        "tags": [
+          "video-edits"
+        ]
+      }
+    },
+    "/api/video-edits/options": {
+      "get": {
+        "description": "Qualites proposees (sans nom de modele) et limites de l'offre de l'utilisateur.",
+        "operationId": "edit_options",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Edit Options",
+        "tags": [
+          "video-edits"
+        ]
+      }
+    },
+    "/api/video-edits/preview": {
+      "post": {
+        "description": "Plan de montage, modeles choisis et cout estime, sans rien lancer.",
+        "operationId": "preview_edit",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoEditRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Edit",
+        "tags": [
+          "video-edits"
+        ]
+      }
+    },
+    "/api/video-edits/{job_id}": {
+      "get": {
+        "description": "Etat d'un travail (progression, journal, resultat).",
+        "operationId": "edit_job_status",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Edit Job Status",
+        "tags": [
+          "video-edits"
+        ]
+      }
+    },
+    "/api/video-edits/{job_id}/cancel": {
+      "post": {
+        "description": "Annule un travail en attente ou en cours.",
+        "operationId": "cancel_edit_job",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cancel Edit Job",
+        "tags": [
+          "video-edits"
+        ]
+      }
+    },
+    "/api/videos": {
+      "get": {
+        "description": "Videos disponibles, de la plus recente a la plus ancienne.\n\nReponse : ``{\"videos\": [...], \"items\": [...]}`` (``videos`` pour le Studio actuel,\n``items`` pour suivre le meme format que ``/api/images``).",
+        "operationId": "list_videos",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Videos",
+        "tags": [
+          "media"
+        ]
+      },
+      "post": {
+        "description": "Importe une video (multipart, champ ``file``) ; un nom deja pris est suffixe.",
+        "operationId": "upload_video",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_video"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaFile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upload Video",
+        "tags": [
+          "media"
+        ]
+      }
+    },
+    "/api/videos/{filename}": {
+      "delete": {
+        "description": "Supprime une video.",
+        "operationId": "delete_video",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "filename",
+            "required": true,
+            "schema": {
+              "title": "Filename",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Video",
+        "tags": [
+          "media"
+        ]
+      }
+    },
+    "/delete/{filename}": {
+      "post": {
+        "description": "Supprime un media (video ou image) par son nom de fichier.",
+        "operationId": "delete_file",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "filename",
+            "required": true,
+            "schema": {
+              "title": "Filename",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete File",
+        "tags": [
+          "media"
+        ]
+      }
+    },
+    "/images/{filename}": {
+      "get": {
+        "description": "Sert une image stockee, avec le bon type MIME et un cache prive.",
+        "operationId": "serve_image",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "filename",
+            "required": true,
+            "schema": {
+              "title": "Filename",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Serve Image",
+        "tags": [
+          "media"
+        ]
+      }
+    },
+    "/kling/generate-image": {
+      "post": {
+        "description": "Genere une image a partir d'un prompt.",
+        "operationId": "kling_generate_image",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KlingImageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Kling Generate Image",
+        "tags": [
+          "kling"
+        ]
+      }
+    },
+    "/kling/generate-video": {
+      "post": {
+        "description": "Genere une video a partir d'un prompt (texte -> video).",
+        "operationId": "kling_generate_video",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KlingVideoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Kling Generate Video",
+        "tags": [
+          "kling"
+        ]
+      }
+    },
+    "/kling/image-status/{task_id}": {
+      "get": {
+        "description": "Verifie le statut d'une tache de generation d'image.",
+        "operationId": "kling_image_status",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Kling Image Status",
+        "tags": [
+          "kling"
+        ]
+      }
+    },
+    "/kling/image-to-video": {
+      "post": {
+        "description": "Genere une video a partir d'une image (image -> video).",
+        "operationId": "kling_image_to_video",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KlingImageToVideoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Kling Image To Video",
+        "tags": [
+          "kling"
+        ]
+      }
+    },
+    "/kling/image-to-video-status/{task_id}": {
+      "get": {
+        "description": "Verifie le statut d'une tache image-to-video.",
+        "operationId": "kling_image_to_video_status",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Kling Image To Video Status",
+        "tags": [
+          "kling"
+        ]
+      }
+    },
+    "/kling/omni-video": {
+      "post": {
+        "description": "Envoie une video + prompt a Kling Omni-Video pour transformation.\n\nPar defaut (``PROMPT_AUTO_ENHANCE``), la demande en langage naturel est\nconvertie automatiquement en prompt Kling structure ; le prompt reellement\nenvoye est renvoye dans ``prompt_conversion``.",
+        "operationId": "kling_omni_video",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OmniVideoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Kling Omni Video",
+        "tags": [
+          "kling"
+        ]
+      }
+    },
+    "/kling/omni-video-status/{task_id}": {
+      "get": {
+        "description": "Verifie le statut Omni-Video et telecharge la video locale si prete.",
+        "operationId": "kling_omni_video_status",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Kling Omni Video Status",
+        "tags": [
+          "kling"
+        ]
+      }
+    },
+    "/kling/test": {
+      "get": {
+        "description": "Teste la connexion a l'API Kling sans consommer de credits.",
+        "operationId": "kling_test_connection",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Kling Test Connection",
+        "tags": [
+          "kling"
+        ]
+      }
+    },
+    "/kling/video-status/{task_id}": {
+      "get": {
+        "description": "Verifie le statut d'une tache de generation video.",
+        "operationId": "kling_video_status",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Kling Video Status",
+        "tags": [
+          "kling"
+        ]
+      }
+    },
+    "/process-query": {
+      "post": {
+        "description": "Proxy des elements annotees vers l'API externe (bouton ENVOYER de la page image).",
+        "operationId": "process_query",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Process Query",
+        "tags": [
+          "media"
+        ]
+      }
+    },
+    "/send-query-to-api": {
+      "post": {
+        "description": "Envoie une requete texte (et un media optionnel) a l'API externe.",
+        "operationId": "send_query_to_api",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueryPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Send Query To Api",
+        "tags": [
+          "media"
+        ]
+      }
+    },
+    "/send-to-api/{filename}": {
+      "post": {
+        "description": "Proxy d'un media vers l'API externe (avec requete texte optionnelle).",
+        "operationId": "send_to_api",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "filename",
+            "required": true,
+            "schema": {
+              "title": "Filename",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Send To Api",
+        "tags": [
+          "media"
+        ]
+      }
+    },
+    "/videos/{filename}": {
+      "get": {
+        "description": "Sert une video stockee, avec le bon type MIME et un cache prive.",
+        "operationId": "serve_video",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "filename",
+            "required": true,
+            "schema": {
+              "title": "Filename",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Serve Video",
+        "tags": [
+          "media"
+        ]
+      }
+    }
+  }
+}

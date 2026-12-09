@@ -25,6 +25,8 @@ from server.proxy import get_router
 logger = logging.getLogger("goldfx")
 
 router = APIRouter(tags=["admin"])
+# Page HTML de la console : a part, pour etre retiree quand un front compile est servi.
+page_router = APIRouter(tags=["pages"], include_in_schema=False)
 
 _STARTED_AT = time.time()
 _VERSION = "5.0"
@@ -61,7 +63,7 @@ async def _emoji_count() -> int | None:
         return None
 
 
-@router.get("/admin", name="admin")
+@page_router.get("/admin", name="admin")
 async def admin_page(request: Request, _: str = Depends(require_user_page)):
     """Console d'administration (page HTML)."""
     return render(request, "admin.html", title="Administration", hide_search=True)
@@ -152,7 +154,7 @@ async def set_user_plan(username: str, body: SetPlanBody, admin: str = Depends(r
 
 
 @router.get("/api/admin/jobs")
-async def all_jobs(_: str = Depends(require_admin)):
+async def admin_all_jobs(_: str = Depends(require_admin)):
     """Tous les travaux de montage (supervision)."""
     from server.video_editing.service import get_service
 

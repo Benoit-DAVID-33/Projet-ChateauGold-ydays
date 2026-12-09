@@ -145,3 +145,59 @@ class SetPlanBody(BaseModel):
     """Corps de /api/admin/users/{username}/plan."""
 
     plan: Literal["free", "studio"]
+
+
+# --- Front separe (application web, appli mobile) : contrat JSON type ---------------
+
+
+class LoginRequest(BaseModel):
+    """Corps de POST /api/auth/login."""
+
+    username: str = Field(min_length=1, max_length=80)
+    password: str = Field(min_length=1, max_length=200)
+
+
+class RegisterRequest(BaseModel):
+    """Corps de POST /api/auth/register."""
+
+    username: str = Field(min_length=3, max_length=40)
+    email: str = Field(min_length=3, max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    password: str = Field(min_length=8, max_length=200)
+
+
+class UserProfile(BaseModel):
+    """Utilisateur connecte, tel que le front l'affiche."""
+
+    username: str
+    email: str
+    is_admin: bool
+
+
+class AuthResponse(BaseModel):
+    """Reponse de connexion / inscription : jeton a renvoyer dans ``Authorization``."""
+
+    access_token: str
+    token_type: Literal["bearer"] = "bearer"
+    expires_in: int = Field(description="Duree de validite du jeton, en secondes")
+    user: UserProfile
+
+
+class MediaFile(BaseModel):
+    """Fichier media stocke sur le serveur."""
+
+    filename: str
+    url: str
+    size_mb: float
+
+
+class MediaList(BaseModel):
+    """Liste de medias, du plus recent au plus ancien."""
+
+    items: list[MediaFile]
+
+
+class HealthResponse(BaseModel):
+    """Etat du service (sonde de disponibilite)."""
+
+    status: Literal["ok"] = "ok"
+    version: str

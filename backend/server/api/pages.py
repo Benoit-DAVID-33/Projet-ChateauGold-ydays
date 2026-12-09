@@ -11,7 +11,8 @@ from server.integrations.mailer import MailError, send_contact_email
 
 logger = logging.getLogger("goldfx")
 
-router = APIRouter(tags=["pages"])
+# Pages HTML : hors du contrat d'API (/api/openapi.json), qui ne decrit que le JSON.
+router = APIRouter(tags=["pages"], include_in_schema=False)
 
 
 @router.get("/", name="index")

@@ -32,7 +32,7 @@ async def list_providers():
 
 
 @router.post("/generate")
-async def generate(payload: LLMGenerateRequest):
+async def llm_generate(payload: LLMGenerateRequest):
     """Route une demande de generation vers le fournisseur le plus adapte."""
     llm = get_router()
     request = GenerationRequest(
@@ -48,7 +48,7 @@ async def generate(payload: LLMGenerateRequest):
 
 
 @router.get("/status/{task_id}")
-async def task_status(task_id: str):
+async def llm_task_status(task_id: str):
     """Retourne l'etat d'une tache (chez le fournisseur qui l'a creee)."""
     llm = get_router()
     try:

@@ -1,4 +1,15 @@
-"""Routes medias : upload, service de fichiers, suppression, proxy API externe."""
+"""Routes medias : upload, service de fichiers, suppression, proxy API externe.
+
+API JSON pour un front separe (reponses typees, voir ``MediaFile``) :
+
+| Methode | Chemin | Role |
+| --- | --- | --- |
+| GET / POST | ``/api/videos`` | lister / importer une video |
+| GET / POST | ``/api/images`` | lister / importer une image |
+| DELETE | ``/api/videos/{nom}``, ``/api/images/{nom}`` | supprimer un fichier |
+
+``/upload`` (formulaire HTML, redirection) reste pour les pages Jinja.
+"""
 
 import logging
 import os
@@ -13,7 +24,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile as StarletteUploadFile
 
 from server import config
-from server.api.schemas import QueryPayload
+from server.api.schemas import MediaFile, MediaList, QueryPayload
 from server.core.auth_deps import require_user, require_user_page
 from server.core.forms import form_str
 from server.integrations import processing_api
@@ -44,7 +55,7 @@ def _unlink(*paths: str) -> None:
             logger.warning("Nettoyage impossible : %s", path)
 
 
-@router.post("/upload")
+@router.post("/upload", include_in_schema=False)
 async def upload_file(
     request: Request,
     file: UploadFile | None = File(default=None),
@@ -77,27 +88,98 @@ def _save_upload(source, destination) -> None:
         shutil.copyfileobj(source, handle, length=1 << 20)
 
 
+_KINDS = {
+    "video": (lambda: config.VIDEO_FOLDER, media_files.is_video, "videos"),
+    "image": (lambda: config.IMAGE_FOLDER, media_files.is_image, "images"),
+}
+
+
+def _media_file(path, prefix: str) -> MediaFile:
+    return MediaFile(
+        filename=path.name,
+        url=f"/{prefix}/{quote(path.name)}",
+        size_mb=round(path.stat().st_size / 1_000_000, 2),
+    )
+
+
+def _scan(kind: str) -> list[MediaFile]:
+    folder, accepts, prefix = _KINDS[kind]
+    entries = [e for e in folder().iterdir() if e.is_file() and accepts(e.name)]
+    entries.sort(key=lambda entry: entry.stat().st_mtime, reverse=True)
+    return [_media_file(entry, prefix) for entry in entries[:200]]
+
+
+def _unique_path(folder, filename: str):
+    """Chemin libre : ``plan.mp4`` puis ``plan-1.mp4``... (aucun fichier n'est ecrase)."""
+    candidate = folder / filename
+    stem, suffix = candidate.stem, candidate.suffix
+    for index in range(1, 1000):
+        if not candidate.exists():
+            return candidate
+        candidate = folder / f"{stem}-{index}{suffix}"
+    raise HTTPException(status_code=409, detail="Trop de fichiers portent déjà ce nom")
+
+
+async def _store(file: UploadFile, kind: str) -> MediaFile:
+    folder, accepts, prefix = _KINDS[kind]
+    filename = media_files.clean_filename(file.filename or "")
+    if not filename or not accepts(filename):
+        label = "vidéo (MP4, MOV, AVI, MKV, WebM)" if kind == "video" else "image"
+        raise HTTPException(status_code=415, detail=f"Format non accepté : envoyez une {label}")
+    destination = _unique_path(folder(), filename)
+    await run_in_threadpool(_save_upload, file.file, destination)
+    return _media_file(destination, prefix)
+
+
+def _delete(kind: str, filename: str) -> Response:
+    folder, accepts, _prefix = _KINDS[kind]
+    path = media_files.safe_path(folder(), filename)
+    if path is None or not accepts(path.name) or not path.is_file():
+        raise HTTPException(status_code=404, detail="Fichier non trouvé")
+    path.unlink()
+    return Response(status_code=204)
+
+
 @router.get("/api/videos")
 async def list_videos(_: str = Depends(require_user)):
-    """Videos disponibles (pour le studio), de la plus recente a la plus ancienne."""
+    """Videos disponibles, de la plus recente a la plus ancienne.
 
-    def scan() -> list[dict]:
-        entries = [
-            entry
-            for entry in config.VIDEO_FOLDER.iterdir()
-            if entry.is_file() and media_files.is_video(entry.name)
-        ]
-        entries.sort(key=lambda entry: entry.stat().st_mtime, reverse=True)
-        return [
-            {
-                "filename": entry.name,
-                "size_mb": round(entry.stat().st_size / 1_000_000, 2),
-                "url": f"/videos/{quote(entry.name)}",
-            }
-            for entry in entries[:200]
-        ]
+    Reponse : ``{"videos": [...], "items": [...]}`` (``videos`` pour le Studio actuel,
+    ``items`` pour suivre le meme format que ``/api/images``).
+    """
+    items = await run_in_threadpool(_scan, "video")
+    payload = [item.model_dump() for item in items]
+    return {"videos": payload, "items": payload}
 
-    return {"videos": await run_in_threadpool(scan)}
+
+@router.post("/api/videos", response_model=MediaFile, status_code=201)
+async def upload_video(file: UploadFile = File(...), _: str = Depends(require_user)):
+    """Importe une video (multipart, champ ``file``) ; un nom deja pris est suffixe."""
+    return await _store(file, "video")
+
+
+@router.delete("/api/videos/{filename}", status_code=204)
+async def delete_video(filename: str, _: str = Depends(require_user)):
+    """Supprime une video."""
+    return await run_in_threadpool(_delete, "video", filename)
+
+
+@router.get("/api/images", response_model=MediaList)
+async def list_images(_: str = Depends(require_user)):
+    """Images disponibles, de la plus recente a la plus ancienne."""
+    return MediaList(items=await run_in_threadpool(_scan, "image"))
+
+
+@router.post("/api/images", response_model=MediaFile, status_code=201)
+async def upload_image(file: UploadFile = File(...), _: str = Depends(require_user)):
+    """Importe une image (multipart, champ ``file``) ; un nom deja pris est suffixe."""
+    return await _store(file, "image")
+
+
+@router.delete("/api/images/{filename}", status_code=204)
+async def delete_image(filename: str, _: str = Depends(require_user)):
+    """Supprime une image."""
+    return await run_in_threadpool(_delete, "image", filename)
 
 
 @router.get("/videos/{filename}", name="serve_video")

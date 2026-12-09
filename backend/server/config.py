@@ -43,6 +43,9 @@ def _env_bool(name: str, default: bool = False) -> bool:
     }
 
 
+# Version de l'API (affichee dans /api/docs et /api/health).
+APP_VERSION = "4.1"
+
 # --- Securite / sessions ---
 SECRET_KEY = os.environ.get("SECRET_KEY", "")
 if not SECRET_KEY:
@@ -222,6 +225,21 @@ PLAN_STUDIO_MAX_JOB_COST_USD = float(os.environ.get("PLAN_STUDIO_MAX_JOB_COST_US
 PLAN_STUDIO_PRICE_LABEL = os.environ.get("PLAN_STUDIO_PRICE_LABEL", "Sur demande")
 # Comptes autorises a attribuer une offre (vide = personne).
 ADMIN_USERS = frozenset(_env_list("ADMIN_USERS", ""))
+
+# --- Front separe (Angular, React, appli mobile Capacitor...) ---
+# Origines autorisees a appeler l'API depuis un navigateur (CORS). Par defaut : le
+# serveur de developpement Angular (port 4200) et les applis Capacitor (iOS, Android).
+# En production, mettre l'adresse exacte du front. Vide = CORS desactive.
+CORS_ORIGINS = _env_list(
+    "CORS_ORIGINS",
+    "http://localhost:4200,http://127.0.0.1:4200,capacitor://localhost,https://localhost",
+)
+# Duree de validite du jeton d'acces renvoye par /api/auth/login (7 jours par defaut).
+API_TOKEN_TTL_SECONDS = int(os.environ.get("API_TOKEN_TTL_SECONDS", str(60 * 60 * 24 * 7)))
+# Dossier du front compile (ex. dist/goldfx/browser d'Angular). S'il est renseigne, ce
+# serveur sert aussi le front : l'API reste sous /api, toute autre adresse renvoie
+# index.html (navigation de l'application), et les pages Jinja sont desactivees.
+FRONTEND_DIST_DIR = os.environ.get("FRONTEND_DIST_DIR", "").strip()
 
 # --- Emoji (studio backend) ---
 # URLs essayees dans l'ordre ({lang} = en/fr). Le fichier local, s'il est defini,

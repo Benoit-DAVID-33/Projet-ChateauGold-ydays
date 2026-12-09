@@ -20,7 +20,7 @@ router = APIRouter(prefix="/api/prompt", tags=["prompt"], dependencies=[Depends(
 
 
 @router.get("/models")
-async def list_models():
+async def list_prompt_models():
     """Modeles cibles supportes par le convertisseur de prompts (cle, libelle, conseils)."""
     return {
         "models": [

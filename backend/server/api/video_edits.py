@@ -82,7 +82,7 @@ def _view(result, username: str) -> dict:
 
 
 @router.get("/models")
-async def list_models(request: Request, _: str = Depends(require_admin)):
+async def list_video_models(request: Request, _: str = Depends(require_admin)):
     """Catalogue technique complet (administrateurs), avec la disponibilite reelle."""
     models = []
     for model in catalog.MODELS.values():
@@ -123,7 +123,7 @@ async def list_models(request: Request, _: str = Depends(require_admin)):
 
 
 @router.get("/options")
-async def options(request: Request, username: str = Depends(require_user)):
+async def edit_options(request: Request, username: str = Depends(require_user)):
     """Qualites proposees (sans nom de modele) et limites de l'offre de l'utilisateur."""
     service = get_service()
     snapshot = await run_in_threadpool(service.usage.snapshot, username)
@@ -145,7 +145,7 @@ async def options(request: Request, username: str = Depends(require_user)):
 
 
 @router.post("/preview")
-async def preview(payload: VideoEditRequest, username: str = Depends(require_user)):
+async def preview_edit(payload: VideoEditRequest, username: str = Depends(require_user)):
     """Plan de montage, modeles choisis et cout estime, sans rien lancer."""
     try:
         result = await get_service().preview(username, _to_request(payload))
@@ -155,7 +155,7 @@ async def preview(payload: VideoEditRequest, username: str = Depends(require_use
 
 
 @router.post("")
-async def create_job(payload: VideoEditRequest, username: str = Depends(require_user)):
+async def create_edit_job(payload: VideoEditRequest, username: str = Depends(require_user)):
     """Lance le montage (le quota du jour est reserve)."""
     try:
         job, result = await get_service().submit(username, _to_request(payload))
@@ -165,7 +165,7 @@ async def create_job(payload: VideoEditRequest, username: str = Depends(require_
 
 
 @router.get("")
-async def list_jobs(username: str = Depends(require_user)):
+async def list_edit_jobs(username: str = Depends(require_user)):
     """Travaux de l'utilisateur."""
     return {"jobs": [job.public() for job in get_service().store.list_for(username)]}
 
@@ -188,7 +188,7 @@ async def job_file(job_id: str, token: str, name: str):
 
 
 @router.get("/{job_id}")
-async def job_status(job_id: str, username: str = Depends(require_user)):
+async def edit_job_status(job_id: str, username: str = Depends(require_user)):
     """Etat d'un travail (progression, journal, resultat)."""
     job = get_service().store.get(job_id)
     if job is None or job.username != username:
@@ -197,7 +197,7 @@ async def job_status(job_id: str, username: str = Depends(require_user)):
 
 
 @router.post("/{job_id}/cancel")
-async def cancel_job(job_id: str, username: str = Depends(require_user)):
+async def cancel_edit_job(job_id: str, username: str = Depends(require_user)):
     """Annule un travail en attente ou en cours."""
     try:
         job = get_service().cancel(username, job_id)
