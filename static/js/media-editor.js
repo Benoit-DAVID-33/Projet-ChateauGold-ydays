@@ -408,8 +408,12 @@ if (typeof window.currentMedia === 'undefined') {
         var cx = x + w / 2, cy = y + h / 2;
         var realisticTypes = {
             airplane: 1, tree: 1, human: 1, car: 1, house: 1, dog: 1, lamp: 1,
-            camera: 1, sun: 1, cloud: 1, deadtree: 1, bridge: 1, chair: 1
+            camera: 1, sun: 1, cloud: 1, deadtree: 1, bridge: 1, chair: 1,
+            elephant: 1, lion: 1, bird: 1
         };
+        var isTransparent3d = !!realisticTypes[shape3dType];
+        var shapeAlpha = isTransparent3d ? 0.42 : 1;
+        var strokeAlpha = isTransparent3d ? 0.3 : 0.55;
         var scale = (shape3dType === 'hexagon3d') ? (Math.min(w, h) / 4)
             : realisticTypes[shape3dType] ? (Math.min(w, h) / 2.2)
             : (Math.min(w, h) / 2.5);
@@ -427,16 +431,16 @@ if (typeof window.currentMedia === 'undefined') {
             return { sx: cx + scale * r.x, sy: cy - scale * r.y, z: r.z };
         }
         function shadeRgb(rgb, amount) {
-            // amount 0..1 : plus clair ; négatif : plus sombre
+            // amount 0..1 : plus clair ; négatif : plus sombre — Images 3D semi-transparentes
             var t = Math.max(-0.55, Math.min(0.55, amount || 0));
             function ch(v) {
                 if (t >= 0) return Math.round(v + (255 - v) * t);
                 return Math.round(v * (1 + t));
             }
-            return 'rgb(' + ch(rgb[0]) + ',' + ch(rgb[1]) + ',' + ch(rgb[2]) + ')';
+            return 'rgba(' + ch(rgb[0]) + ',' + ch(rgb[1]) + ',' + ch(rgb[2]) + ',' + shapeAlpha + ')';
         }
         function strokeFor(rgb) {
-            return 'rgba(' + Math.round(rgb[0] * 0.45) + ',' + Math.round(rgb[1] * 0.45) + ',' + Math.round(rgb[2] * 0.45) + ',0.55)';
+            return 'rgba(' + Math.round(rgb[0] * 0.45) + ',' + Math.round(rgb[1] * 0.45) + ',' + Math.round(rgb[2] * 0.45) + ',' + strokeAlpha + ')';
         }
         function drawBoxFaces(x0, y0, z0, x1, y1, z1, rgb) {
             rgb = rgb || [255, 215, 0];
@@ -944,6 +948,61 @@ if (typeof window.currentMedia === 'undefined') {
             drawBoxFaces(0.25, -0.55, 0.2, 0.35, 0.15, 0.3, woodCDark);
             drawBoxFaces(0.75, -0.55, -0.3, 0.85, 0.15, -0.2, woodCDark);
             drawBoxFaces(0.75, -0.55, 0.2, 0.85, 0.15, 0.3, woodCDark);
+        } else if (shape3dType === 'elephant') {
+            var elSkin = [150, 150, 155];
+            var elDark = [110, 110, 115];
+            var elTusk = [240, 235, 220];
+            drawEllipsoid(0, 0.05, 0, 0.55, 0.4, 0.4, 10, 8, elSkin);
+            drawEllipsoid(0.55, 0.25, 0, 0.32, 0.28, 0.28, 9, 7, elSkin);
+            drawCylinderY(0.85, -0.35, 0.2, 0.08, 8, elDark);
+            drawEllipsoid(0.95, -0.4, 0, 0.1, 0.1, 0.1, 6, 5, elDark);
+            drawBoxFaces(0.55, 0.0, -0.22, 0.95, 0.12, -0.12, elTusk);
+            drawBoxFaces(0.55, 0.0, 0.12, 0.95, 0.12, 0.22, elTusk);
+            drawEllipsoid(0.35, 0.45, -0.35, 0.08, 0.28, 0.18, 6, 5, elDark);
+            drawEllipsoid(0.35, 0.45, 0.35, 0.08, 0.28, 0.18, 6, 5, elDark);
+            drawBoxFaces(-0.35, -0.75, -0.32, -0.12, -0.2, -0.12, elSkin);
+            drawBoxFaces(-0.35, -0.75, 0.12, -0.12, -0.2, 0.32, elSkin);
+            drawBoxFaces(0.12, -0.75, -0.32, 0.35, -0.2, -0.12, elSkin);
+            drawBoxFaces(0.12, -0.75, 0.12, 0.35, -0.2, 0.32, elSkin);
+            drawEllipsoid(-0.7, -0.05, 0, 0.25, 0.12, 0.1, 6, 4, elDark);
+        } else if (shape3dType === 'lion') {
+            var mane = [180, 110, 35];
+            var maneDark = [140, 80, 25];
+            var furL = [210, 160, 70];
+            var furLDark = [170, 120, 50];
+            var noseL = [40, 30, 25];
+            drawEllipsoid(0, 0.05, 0, 0.42, 0.28, 0.28, 10, 7, furL);
+            drawEllipsoid(0.5, 0.3, 0, 0.35, 0.35, 0.35, 10, 8, mane);
+            drawEllipsoid(0.5, 0.3, 0, 0.22, 0.22, 0.22, 8, 6, furL);
+            drawEllipsoid(0.72, 0.22, 0, 0.1, 0.08, 0.1, 6, 5, furLDark);
+            drawEllipsoid(0.82, 0.2, 0, 0.05, 0.04, 0.05, 5, 4, noseL);
+            drawEllipsoid(0.5, 0.55, 0, 0.28, 0.18, 0.28, 8, 6, maneDark);
+            drawBoxFaces(-0.3, -0.5, -0.22, -0.12, 0.0, -0.08, furL);
+            drawBoxFaces(-0.3, -0.5, 0.08, -0.12, 0.0, 0.22, furL);
+            drawBoxFaces(0.1, -0.5, -0.22, 0.28, 0.0, -0.08, furL);
+            drawBoxFaces(0.1, -0.5, 0.08, 0.28, 0.0, 0.22, furL);
+            drawEllipsoid(-0.55, 0.0, 0, 0.3, 0.1, 0.08, 6, 4, furLDark);
+        } else if (shape3dType === 'bird') {
+            var feather = [70, 130, 200];
+            var featherDark = [40, 90, 160];
+            var belly = [240, 230, 210];
+            var beak = [240, 170, 40];
+            var wing = [50, 100, 170];
+            drawEllipsoid(0, 0.05, 0, 0.35, 0.22, 0.2, 10, 7, feather);
+            drawEllipsoid(0.05, -0.05, 0, 0.28, 0.16, 0.16, 8, 6, belly);
+            drawEllipsoid(0.4, 0.2, 0, 0.16, 0.14, 0.14, 8, 6, feather);
+            drawTriFaces([
+                [[0.52, 0.18, 0], [0.78, 0.12, 0], [0.52, 0.26, 0]],
+                [[0.52, 0.18, 0], [0.78, 0.12, 0], [0.52, 0.12, 0]]
+            ], beak);
+            drawEllipsoid(-0.05, 0.1, -0.45, 0.28, 0.08, 0.35, 8, 5, wing);
+            drawEllipsoid(-0.05, 0.1, 0.45, 0.28, 0.08, 0.35, 8, 5, wing);
+            drawTriFaces([
+                [[-0.35, 0.05, 0], [-0.75, 0.15, 0], [-0.35, -0.05, 0]],
+                [[-0.35, 0.05, 0], [-0.75, -0.05, 0], [-0.35, -0.05, 0]]
+            ], featherDark);
+            drawBoxFaces(0.05, -0.35, -0.06, 0.12, -0.15, 0.0, [40, 40, 40]);
+            drawBoxFaces(0.18, -0.35, 0.0, 0.25, -0.15, 0.06, [40, 40, 40]);
         }
         c.restore();
     }
@@ -963,7 +1022,8 @@ if (typeof window.currentMedia === 'undefined') {
             var ch = currentCanvas.height || imageElement.offsetHeight;
             var realisticSelect = {
                 airplane: 1, tree: 1, human: 1, car: 1, house: 1, dog: 1, lamp: 1,
-                camera: 1, sun: 1, cloud: 1, deadtree: 1, bridge: 1, chair: 1
+                camera: 1, sun: 1, cloud: 1, deadtree: 1, bridge: 1, chair: 1,
+                elephant: 1, lion: 1, bird: 1
             };
             var size = (shape3dType === 'hexagon3d') ? 70
                 : realisticSelect[shape3dType] ? 130
